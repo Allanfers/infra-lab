@@ -1,0 +1,24 @@
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Segredos em texto puro (os criptografados com sops ficam em secrets/)
+.env
+*.env
+!secrets/**
+.secrets
+keys.txt
+*.agekey
+
+# Python
+.venv/
+__pycache__/
+
+# Imagens de VM e lixo local
+sandbox/
+*.qcow2
+*.img
+*.iso
