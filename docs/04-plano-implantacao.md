@@ -355,7 +355,7 @@ gh repo create infra-lab --private --source . --push
 - Proteção da branch `main`: merge só via PR com CI verde.
 - **Validação**: um push direto na `main` é recusado.
 
-### [ ] 3.9 Teste final: reconstrução do zero 🤖 + 👤
+### [x] 3.9 Teste final: reconstrução do zero 🤖 + 👤 (25/10/2026)
 Seguir "Recuperação do lab do zero" em `manuais/backup-e-recuperacao.md`: destruir VMs e containers → recriar tudo a partir do git, dos backups e da chave age.
 - **Marco do setup inicial**: o lab inteiro renasce a partir do repositório. A partir daqui, as fases de observabilidade, IA e Kubernetes podem começar.
 
@@ -395,6 +395,7 @@ Seguir "Recuperação do lab do zero" em `manuais/backup-e-recuperacao.md`: dest
 | 25/10/2026 | 3.6 | `Allanfers/infra-lab` privado. Antes do push: gitleaks no histórico inteiro (15 commits) e conferência de que todo arquivo de `secrets/`, em todas as versões, está cifrado |
 | 25/10/2026 | 3.7 | `.github/workflows/ci.yml`: mise-action instala as versões do `mise.toml` → pre-commit `--all-files`, `tofu validate`, gitleaks no histórico, `trivy config`. Trivy 0.76.1 via mise (sem a trivy-action, alvo do ataque de 03/2026). Actions por SHA: checkout v7.0.1, mise-action v5.2.0 (a v5.2.3 tinha 1 dia: regra de esperar ≥ 7 dias). `act` local verde. A chave **pública** do lab passou a ser versionada (`iac/tofu/chaves/`): sem ela o `file()` falhava no CI |
 | 25/10/2026 | 3.8 | Sem proteção de branch (GitHub Free, repo privado): hook `no-commit-to-branch` recusa commit na `main` no notebook (pulado no CI); merge só via PR com CI verde (`gh pr merge --rebase`) |
+| 25/10/2026 | 3.9 | Desastre simulado: VMs, discos e rede apagados direto no libvirt; containers com `down -v`; chave age e cache da imagem retirados. Recuperação num clone novo do GitHub: chave do `senhas-lab`, dumps, state do backup, imagem baixada de novo. Plano recriou só as 8 peças do libvirt; NetBox (IDs inclusive), MySQL e outputs idênticos ao retrato de antes; Ansible `changed=0` na 2ª execução. Detalhe aprendido: restaurar o Postgres **antes** de subir o NetBox. Chave SSH do lab passou a ter cópia em `senhas-lab`. O provider libvirt não é assinado no registry do OpenTofu (só o hash do lock file o protege) |
 | 24/10/2026 | revisão | `tree` e `jq` na validação do 0.1; `gh` adicionado ao `mise.toml` (0.5), antes só citado no 3.6 |
 
 ### ❓ Dúvidas
