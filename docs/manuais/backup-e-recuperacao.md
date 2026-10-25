@@ -13,7 +13,7 @@
 
 ## Comandos
 ```bash
-mise run backup           # dump cifrado (age) do NetBox e do MySQL em ~/backups/<banco>-AAAA-MM-DD-HHMM.sql.gz.age
+mise run backup           # dump cifrado (age) do NetBox e do MySQL + cópia do state do OpenTofu (já cifrado) em ~/backups/
 mise run backup:testar    # restaura o mais recente em bancos de teste e compara com os reais
 ```
 Scripts: `scripts/backup.sh` e `scripts/backup-testar.sh`. O MySQL faz dump só do banco `inventario` (os usuários vêm do sops).
