@@ -334,14 +334,14 @@ uv run ansible-galaxy collection install -r requirements.yml   # netbox.netbox, 
 - Adicionar `tflint`, `ansible-lint` e `yamllint`; `pre-commit autoupdate --freeze`.
 - **Validação**: `pre-commit run --all-files` passa.
 
-### [ ] 3.6 GitHub 👤 + 🤖
+### [x] 3.6 GitHub 👤 + 🤖 (25/10/2026)
 ```bash
 ! gh auth login            # interativo, você executa (o gh vem do mise, passo 0.5)
 gh repo create infra-lab --private --source . --push
 ```
 - **Validação**: o repositório aparece privado no GitHub e o `git push` funciona.
 
-### [ ] 3.7 Pipeline de CI 🤖
+### [x] 3.7 Pipeline de CI 🤖 (25/10/2026)
 `.github/workflows/ci.yml`, rodando em todo PR:
 - `tofu fmt -check`, `tofu init -backend=false` + `tofu validate`, `tflint`
 - `ansible-lint`, `yamllint`
@@ -351,7 +351,7 @@ gh repo create infra-lab --private --source . --push
 - Limite conhecido: o CI do GitHub **não alcança** o libvirt do seu notebook, então `plan` e `apply` continuam locais. O CI faz só validação estática.
 - **Validação**: `act pull_request` local passa → abrir um PR de teste → CI verde no GitHub.
 
-### [ ] 3.8 Fluxo de PR 🤖
+### [x] 3.8 Fluxo de PR 🤖 (25/10/2026)
 - Proteção da branch `main`: merge só via PR com CI verde.
 - **Validação**: um push direto na `main` é recusado.
 
@@ -392,6 +392,9 @@ Seguir "Recuperação do lab do zero" em `manuais/backup-e-recuperacao.md`: dest
 | 25/10/2026 | 3.2 | `nb_inventory` com token `Bearer`; só VMs ativas do cluster `notebook`; grupos `role_app`/`role_db` a partir das tags. `ansible_host` vem do IP primário (um `compose` manual sobrescrevia com o objeto inteiro) |
 | 25/10/2026 | 3.3 | Role `base`: pacotes, fuso UTC, `20auto-upgrades`, drop-in `10-lab.conf` do sshd (validado com `sshd -t`). 2ª execução `changed=0`; root recusado, chave ok |
 | 25/10/2026 | 3.5 | tflint (preset `recommended`, só em `iac/tofu/`), yamllint (`.yamllint.yaml`, ignora a cópia do netbox-docker e `secrets/`) e ansible-lint (perfil `production`). `tofu fmt` também restrito a `iac/tofu/` (as coleções do Ansible trazem `.tf` de teste). Os três testados com erros de propósito |
+| 25/10/2026 | 3.6 | `Allanfers/infra-lab` privado. Antes do push: gitleaks no histórico inteiro (15 commits) e conferência de que todo arquivo de `secrets/`, em todas as versões, está cifrado |
+| 25/10/2026 | 3.7 | `.github/workflows/ci.yml`: mise-action instala as versões do `mise.toml` → pre-commit `--all-files`, `tofu validate`, gitleaks no histórico, `trivy config`. Trivy 0.76.1 via mise (sem a trivy-action, alvo do ataque de 03/2026). Actions por SHA: checkout v7.0.1, mise-action v5.2.0 (a v5.2.3 tinha 1 dia: regra de esperar ≥ 7 dias). `act` local verde. A chave **pública** do lab passou a ser versionada (`iac/tofu/chaves/`): sem ela o `file()` falhava no CI |
+| 25/10/2026 | 3.8 | Sem proteção de branch (GitHub Free, repo privado): hook `no-commit-to-branch` recusa commit na `main` no notebook (pulado no CI); merge só via PR com CI verde (`gh pr merge --rebase`) |
 | 24/10/2026 | revisão | `tree` e `jq` na validação do 0.1; `gh` adicionado ao `mise.toml` (0.5), antes só citado no 3.6 |
 
 ### ❓ Dúvidas
