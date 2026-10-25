@@ -38,3 +38,11 @@ run = "inventory/custom-db/compose.sh up -d --wait"
 [tasks."mysql:down"]
 description = "Para o MySQL (mantém os dados)"
 run = "inventory/custom-db/compose.sh down"
+
+[tasks.backup]
+description = "Backup cifrado dos bancos do inventário em ~/backups"
+run = "scripts/backup.sh"
+
+[tasks."backup:testar"]
+description = "Restaura o backup mais recente em bancos de teste e compara com os reais"
+run = "scripts/backup-testar.sh"
