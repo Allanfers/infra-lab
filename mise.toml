@@ -10,6 +10,7 @@ age = "1.3.2"
 gitleaks = "8.30.1"
 act = "0.2.89"
 gh = "2.103.2"
+trivy = "0.76.1"   # posterior ao ataque de 03/2026 (GHSA-69fq-xp46-6x23) e às correções de 06/2026
 "pipx:pre-commit" = "4.7.0"
 
 [env]
