@@ -13,7 +13,7 @@ Contexto: passos 0.7 (pre-commit) e 0.8 (primeiro commit) e, mais adiante, 3.7 (
 
 Contexto: passo 0.6 (age + sops) e, mais adiante, 1.6 (segredos do NetBox). Material: `manuais/segredos.md`.
 
-- [ ]
+Respondido em [`fundamentos_para_estudo/01-chaves-e-segredos.md`](fundamentos_para_estudo/01-chaves-e-segredos.md) (25/10/2026).
 
 ## 3. Docker: por que subir os containers com `mise run`
 
@@ -42,7 +42,7 @@ Contexto: passos 1.6 a 1.8. Arquivos: `inventory/netbox/compose.sh`, `inventory/
 
   | Camada | O que faz |
   |---|---|
-  | `sops exec-env` | Decifra o arquivo **em memória**, cria as variáveis de ambiente **só para o processo filho** e executa o comando. Quando ele termina, as variáveis deixam de existir. Nada é gravado em disco |
+  | `sops exec-env` | Decifra o arquivo **em memória**, cria as variáveis de ambiente **só para o processo filho** e executa o comando. Quando ele termina, as variáveis deixam de existir. O sops não grava nada em disco; o Docker, sim, guarda as variáveis na configuração do container (`docker inspect`; ver `fundamentos_para_estudo/01-chaves-e-segredos.md` §6.1) |
   | `compose.sh` | Entra na pasta certa e monta o comando do `sops` com os argumentos recebidos, para não repetir o caminho do arquivo de segredos |
   | `mise run` | Usa o `sops` na versão fixada do `mise.toml`, roda a partir da raiz do repositório e lista os comandos disponíveis (`mise tasks ls`) |
 

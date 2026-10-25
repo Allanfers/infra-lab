@@ -1,0 +1,55 @@
+<mxfile host="65bd71144e">
+    <diagram id="-FNIb7muZAr8eNnqZzKv" name="Page-1">
+        <mxGraphModel dx="1316" dy="748" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="AGE" vertex="1">
+                    <mxGeometry height="60" width="120" x="235" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="SOPS" vertex="1">
+                    <mxGeometry height="60" width="120" x="620" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Setup" vertex="1">
+                    <mxGeometry height="60" width="120" x="20" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-4" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;" value="- Instala age&lt;div&gt;- Cria par de chaves e nomeia (fica em disco)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="140" width="255" x="235" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-5" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;" value="- Instala SOPS (default conhecer a pasta local onde o Age salvou a chave privada)&lt;div&gt;- Na raiz do projeto, arquivo &quot;.sops.yaml&quot;, declara &quot;path da pasta com segredos &amp;gt; ferramenta(age):nome da chave publica para utilizar&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="140" width="255" x="620" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Operação (criação de segredos)" vertex="1">
+                    <mxGeometry height="60" width="120" x="20" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-7" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="sem ação" vertex="1">
+                    <mxGeometry height="80" width="95" x="310" y="540" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-8" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;" value="- Criar chaves na pasta declara com comando do SOPS (o sops criará e criptografará de acordo com o setup anterior de chaves)" vertex="1">
+                    <mxGeometry height="140" width="255" x="620" y="510" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-9" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;" value="OBS.: caso utilizasse outro &quot;provedor de chave&quot;, ex azure keyvault&quot;, isso estaria declarado no &quot;.sops.yaml&quot; no lugar do AGE" vertex="1">
+                    <mxGeometry height="100" width="180" x="930" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-10" edge="1" parent="1" source="LTS4o_-sJVNTHmgwbgpu-5" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="LTS4o_-sJVNTHmgwbgpu-9">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Operação&amp;nbsp;&lt;div&gt;(consumo de segredos)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="120" x="20" y="710" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-12" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="sem ação" vertex="1">
+                    <mxGeometry height="80" width="95" x="310" y="710" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-13" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;" value="- Criar chaves na pasta declara com comando do SOPS (o sops criará e criptografará de acordo com o setup anterior de chaves)" vertex="1">
+                    <mxGeometry height="140" width="255" x="1230" y="690" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-14" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;align=left;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="sem ação" vertex="1">
+                    <mxGeometry height="80" width="95" x="700" y="730" as="geometry"/>
+                </mxCell>
+                <mxCell id="LTS4o_-sJVNTHmgwbgpu-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="FErramentas&lt;div&gt;(ansible, tf, python, etc)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="120" x="1290" y="210" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
