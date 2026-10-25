@@ -231,7 +231,7 @@ docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser
 
 Objetivo: VMs criadas e destruídas pelo OpenTofu e registradas automaticamente no NetBox.
 
-### [ ] 2.1 Instalar a pilha de virtualização 👤
+### [x] 2.1 Instalar a pilha de virtualização 👤 (24/10/2026)
 ```bash
 ! sudo apt install -y qemu-system-x86 libvirt-daemon-system libvirt-clients virtinst virt-manager cpu-checker
 ! sudo usermod -aG libvirt,kvm $USER
@@ -239,7 +239,7 @@ Objetivo: VMs criadas e destruídas pelo OpenTofu e registradas automaticamente 
 - **Logout/login** de novo.
 - **Validação**: `kvm-ok` ("KVM acceleration can be used") e `virsh -c qemu:///system list --all`
 
-### [ ] 2.2 Rede e armazenamento padrão do libvirt 🤖
+### [x] 2.2 Rede e armazenamento padrão do libvirt 🤖 (24/10/2026)
 ```bash
 virsh net-list --all                          # a rede "default" (NAT, 192.168.122.0/24)
 virsh net-start default; virsh net-autostart default
@@ -248,13 +248,13 @@ virsh pool-list --all                         # pool "default" em /var/lib/libvi
 - Se o pool não existir: `virsh pool-define-as default dir --target /var/lib/libvirt/images && virsh pool-start default && virsh pool-autostart default`
 - **Validação**: `virsh net-info default` e `virsh pool-info default` mostram "Active: yes".
 
-### [ ] 2.3 Chave SSH do lab 🤖
+### [x] 2.3 Chave SSH do lab 🤖 (24/10/2026)
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/lab_ed25519 -C "infra-lab"
 ```
 - Chave **separada** da sua chave pessoal: se vazar, o estrago fica restrito ao lab.
 
-### [ ] 2.4 Primeira VM **à mão** (para entender) 🤖
+### [x] 2.4 Primeira VM **à mão** (para entender) 🤖 (25/10/2026)
 Antes de automatizar, fazer uma vez manualmente:
 - Baixar a imagem cloud do Ubuntu 24.04 e conferir o checksum (SHA256SUMS).
 - Criar um `user-data` do cloud-init (usuário, chave SSH).
@@ -263,18 +263,18 @@ Antes de automatizar, fazer uma vez manualmente:
 - **Destruir**: `virsh destroy` + `virsh undefine --remove-all-storage`.
 - Objetivo: quando o OpenTofu fizer isso, você reconhece cada peça.
 
-### [ ] 2.5 Módulo OpenTofu de VM 🤖
+### [x] 2.5 Módulo OpenTofu de VM 🤖 (25/10/2026)
 - `iac/tofu/modules/vm/`: volume base (imagem cloud), disco por VM, disco do cloud-init, a VM (`domain`) e a saída do IP.
 - Provider `dmacvicar/libvirt` com versão fixada. ⚠️ Ele passou por uma reescrita grande, então os exemplos antigos da internet podem não valer: usar só a documentação **da versão fixada**.
 - `iac/tofu/envs/dev/`: usa o módulo para criar `app01` e `db01`.
 - `.terraform.lock.hcl` versionado.
 
-### [ ] 2.6 State criptografado 🤖
+### [x] 2.6 State criptografado 🤖 (25/10/2026)
 - Bloco `encryption` do OpenTofu (recurso exclusivo dele) com `key_provider "pbkdf2"`; a senha vem de `secrets/tofu.env` (sops), carregada pela task do mise.
 - State local em `envs/dev/` (no `.gitignore`), mas criptografado.
 - **Validação**: abrir o `terraform.tfstate` → conteúdo ilegível; `tofu plan` continua funcionando.
 
-### [ ] 2.7 Plan, apply, destroy e repetir 🤖
+### [x] 2.7 Plan, apply, destroy e repetir 🤖 (25/10/2026)
 ```bash
 cd iac/tofu/envs/dev
 tofu init && tofu validate
@@ -286,12 +286,12 @@ tofu destroy && tofu apply                              # teste de reprodutibili
 - Seguir `manuais/mudancas-de-infra.md`.
 - **Validação**: o segundo `tofu plan` após o apply mostra **"No changes"** (idempotência).
 
-### [ ] 2.8 Registrar as VMs no NetBox via OpenTofu 🤖
+### [x] 2.8 Registrar as VMs no NetBox via OpenTofu 🤖 (25/10/2026)
 - Provider `e-breuninger/netbox`: criar o *cluster type* "libvirt", o *cluster* "notebook" e, para cada VM, `netbox_virtual_machine` + interface + IP.
 - Token do NetBox via sops.
 - **Validação**: as VMs aparecem na interface do NetBox com IP; `tofu destroy` as **remove** do NetBox também.
 
-### [ ] 2.9 Commit da fase 🤖
+### [x] 2.9 Commit da fase 🤖 (25/10/2026)
 - **Marco da fase 2**: `tofu apply` cria VMs prontas e registradas; `tofu destroy` limpa tudo.
 
 ---
@@ -376,6 +376,14 @@ Seguir "Recuperação do lab do zero" em `manuais/backup-e-recuperacao.md`: dest
 | 24/10/2026 | 1.7 | Superusuário `lab`; token v2 com escrita, sem validade, em `secrets/netbox.yaml`. A cópia da tela trouxe o prefixo `Bearer ` junto (403); removido via pipe sops. Leitura (HTTP 200) e escrita (tag criada/apagada) ok |
 | 24/10/2026 | 1.8 | MySQL 8.4.13 (LTS) com digest; segredos via `inventory/custom-db/compose.sh` (mesmo padrão do NetBox). `performance_schema` desligado e buffer pool de 128M: ~190 MB em uso. Schema de verdade adiado (1.9); `001_teste.sql` cria `teste_hosts` com 2 linhas |
 | 24/10/2026 | 1.10 | `mise run backup` / `backup:testar`. Dumps cifrados com age (mesma chave do sops), nome com hora. Restauração conferida (usuários, tokens, 770 migrações; `teste_hosts`) e teste negativo: uma linha a mais no banco real fez o teste falhar |
+| 24/10/2026 | 2.1 | QEMU 8.2.2, libvirt 10.0.0, virtinst 4.1.0; `kvm-ok` ok. O reboot também trocou o kernel (6.14 → 7.0.0-38, atualização do Mint). Containers não voltam sozinhos após o boot (sem `restart:`); dados intactos, sobem com `mise run netbox:up` / `mysql:up` (NetBox em ~50 s) |
+| 24/10/2026 | 2.2 | Rede `default` já vinha ativa e com autostart (instalação do libvirt). Pool `default` criado (`/var/lib/libvirt/images`, 70 GB livres); criação de volume sem sudo ok. Sem conflito de faixa com as redes do Docker (172.17–19.x) |
+| 24/10/2026 | 2.3 | `~/.ssh/lab_ed25519` sem senha (uso pela automação; só abre as VMs locais) |
+| 25/10/2026 | 2.4 | Imagem `release-20261017` (o arquivo agora se chama `ubuntu-24.04-server-cloudimg-amd64.img`), assinatura GPG `D2EB…7C81` e SHA256 ok; base no pool como `ubuntu-24.04-20261017.qcow2`. VM com IP em ~15 s, cloud-init ok, disco crescido, senha desativada, **internet ok** (o Docker não bloqueou o NAT do libvirt). Conceitos em `05-duvidas.md` §4 |
+| 25/10/2026 | 2.5 | Provider `dmacvicar/libvirt` 0.9.9. **Desvio**: rede própria `lab-dev` (10.10.10.0/24, NAT) gerenciada pelo OpenTofu, com reserva de DHCP por MAC (MAC derivado do IP): IPs fixos conhecidos no plan (app01 .11, db01 .12). Imagem base gerenciada pelo OpenTofu a partir de `~/.cache/infra-lab/images/`, baixada e verificada por `targets/vm-images/ubuntu-24.04.sh` (GPG + SHA256 fixado no repositório). **Problema**: discos `type='volume'` → "Permission denied" na imagem base (o virt-aa-helper do AppArmor não segue o backing file desse tipo); resolvido com discos `type='file'` (caminho). Mudança no cloud-init recria disco e VM (`replace_triggered_by`). Wrapper `iac/tofu/tofu.sh` / `mise run tofu dev <cmd>` |
+| 25/10/2026 | 2.6 | Cifragem ativa desde o primeiro apply (`enforced` para state e planos); senha em `secrets/tofu.env`. Sem a senha: o tofu não roda; com senha errada: "decryption failed" |
+| 25/10/2026 | 2.7 | apply → "No changes"; destroy (10 recursos) → apply em ~11 s → "No changes"; SSH e cloud-init ok nas duas VMs. Uma alteração no lugar de um domínio deu "Provider produced inconsistent result" (VM criada desligada no diagnóstico); a 2ª execução convergiu. Atenção a esse bug do provider em updates de domínio |
+| 25/10/2026 | 2.8 | Provider `e-breuninger/netbox` 5.8.0 (usa `Bearer` para tokens `nbt_`). Registra cluster type `libvirt`, cluster `notebook`, prefixo 10.10.10.0/24, VMs com vCPU/memória/disco, interface `enp1s0`, MAC (objeto próprio no NetBox 4.6), IP primário e tags `opentofu` + `role-app`/`role-db` (para os grupos do Ansible). destroy removeu tudo do NetBox (26 recursos); apply recriou; "No changes". `mise run backup` passou a copiar o state (já cifrado) |
 | 24/10/2026 | revisão | `tree` e `jq` na validação do 0.1; `gh` adicionado ao `mise.toml` (0.5), antes só citado no 3.6 |
 
 ### ❓ Dúvidas
