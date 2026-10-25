@@ -1,0 +1,13 @@
+---
+# Pacotes essenciais em toda VM do lab.
+base_packages:
+  - curl
+  - vim
+  - htop
+  - jq
+  - unattended-upgrades
+
+base_timezone: UTC
+
+# Endurecimento do SSH (drop-in em /etc/ssh/sshd_config.d/).
+base_ssh_max_auth_tries: 3

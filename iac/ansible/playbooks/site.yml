@@ -1,0 +1,6 @@
+---
+- name: Base em todas as VMs
+  hosts: all
+  become: true
+  roles:
+    - base
