@@ -14,9 +14,3 @@ variable "base_image_file" {
   type        = string
   default     = "~/.cache/infra-lab/images/ubuntu-24.04-20261017.img"
 }
-
-variable "ssh_public_key_file" {
-  description = "Chave pública do lab, autorizada nas VMs."
-  type        = string
-  default     = "~/.ssh/lab_ed25519.pub"
-}

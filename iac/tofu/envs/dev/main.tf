@@ -67,5 +67,5 @@ module "vm" {
   base_volume_path = libvirt_volume.ubuntu_base.path
   network_name     = libvirt_network.lab.name
   mac              = local.macs[each.key]
-  ssh_public_key   = file(pathexpand(var.ssh_public_key_file))
+  ssh_public_key   = file("${path.root}/../../chaves/lab_ed25519.pub") # pública: versionada; a privada fica em ~/.ssh
 }
