@@ -23,9 +23,27 @@ repos:
     hooks:
       - id: tofu-fmt
         name: tofu fmt
-        entry: mise exec -- tofu fmt -check -recursive
+        entry: mise exec -- tofu fmt -check -recursive iac/tofu
         language: system
         files: \.(tf|tofu|tfvars)$
+        pass_filenames: false
+      - id: tflint
+        name: tflint
+        entry: bash -c 'mise exec -- tflint --chdir iac/tofu --recursive --config "$PWD/.tflint.hcl"'
+        language: system
+        files: \.(tf|tofu)$
+        pass_filenames: false
+      - id: yamllint
+        name: yamllint
+        entry: mise exec -- uv run --frozen --project iac/ansible yamllint -c .yamllint.yaml --strict
+        language: system
+        types: [yaml]
+        exclude: ^(inventory/netbox/|secrets/)
+      - id: ansible-lint
+        name: ansible-lint
+        entry: bash -c 'cd iac/ansible && mise exec -- uv run --frozen ansible-lint'
+        language: system
+        files: ^iac/ansible/
         pass_filenames: false
       # Complementa a exceção !secrets/** do .gitignore: só entra lá o que o sops cifrou
       - id: sops-cifrado
