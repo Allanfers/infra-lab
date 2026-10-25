@@ -1,6 +1,7 @@
 # Configuração local do NetBox. O docker-compose.yml é o do upstream sem alterações (ver UPSTREAM).
 # - Segredos: variáveis de ambiente injetadas pelo ./compose.sh a partir de secrets/netbox.env (sops).
-#   Nenhum segredo é gravado em disco; os env/*.env do upstream não são usados (env_file: !reset).
+#   O sops não grava segredo em disco, mas o Docker guarda as variáveis na configuração do container
+#   (docker inspect). Os env/*.env do upstream não são usados (env_file: !reset).
 # - Imagens: tag exata + digest. Porta só em 127.0.0.1. Limite de memória por container.
 name: netbox
 
