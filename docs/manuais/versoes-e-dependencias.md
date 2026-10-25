@@ -29,3 +29,6 @@
 - [ ] Ler o changelog e procurar *breaking changes*
 - [ ] Atualizar em branch, rodar CI, aplicar em `dev`
 - [ ] `trivy image` nas imagens em uso
+
+## Espera mínima para versões novas
+Ferramentas e actions publicadas há **menos de 7 dias** não entram: dá tempo de um release comprometido ou com defeito ser detectado e retirado (como no caso do Trivy em 03/2026). Exceção: correção de segurança urgente, registrada no plano.
