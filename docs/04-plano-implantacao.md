@@ -31,7 +31,7 @@
 
 - [x] **Identidade do git**: `Allan Maia` <`allan.mfs@gmail.com`> (24/10/2026).
 - [x] **Backup da chave privada do age**: `~/workspace/senhas-lab/` (fora do repositório, pasta 700). Decisão consciente: é um lab; o backup não protege contra perda do disco (24/10/2026).
-- [ ] **Versão do NetBox × provider OpenTofu**: escolher a versão do `netbox-docker` compatível com a versão do provider `e-breuninger/netbox` (o provider declara as versões de NetBox suportadas). Decidir no passo 1.5.
+- [x] **Versão do NetBox × provider OpenTofu** (24/10/2026): provider `5.8.0` + NetBox `4.6.5` + netbox-docker `5.0.2` (opção estável; o 6.0 era só rc e nenhum provider suporta o NetBox 4.7). Contexto original: escolher a versão do `netbox-docker` compatível com a versão do provider `e-breuninger/netbox` (o provider declara as versões de NetBox suportadas). Decidir no passo 1.5.
 
 ## Orçamento de recursos
 
@@ -143,13 +143,13 @@ git commit -m "chore: estrutura inicial do lab"
 
 Objetivo: Docker instalado do jeito certo, NetBox e MySQL rodando, com segredos via sops e backup testado.
 
-### [ ] 1.1 Remover pacotes conflitantes 👤
+### [x] 1.1 Remover pacotes conflitantes 👤 (24/10/2026)
 ```bash
 ! for p in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do sudo apt remove -y $p; done
 ```
 - Pacotes não instalados só geram aviso; é esperado.
 
-### [ ] 1.2 Repositório oficial do Docker 👤
+### [x] 1.2 Repositório oficial do Docker 👤 (24/10/2026)
 ⚠️ **Particularidade do Mint**: o repositório do Docker usa o codinome do **Ubuntu** (`noble`), não o do Mint (`zena`). Por isso o comando usa `UBUNTU_CODENAME`:
 ```bash
 ! sudo install -m 0755 -d /etc/apt/keyrings
@@ -160,7 +160,7 @@ Objetivo: Docker instalado do jeito certo, NetBox e MySQL rodando, com segredos 
 - **Validação**: `sudo docker run --rm hello-world`
 - **Desfazer**: `sudo apt purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin && sudo rm /etc/apt/sources.list.d/docker.list`
 
-### [ ] 1.3 Rotação de logs do Docker 👤
+### [x] 1.3 Rotação de logs do Docker 👤 (24/10/2026)
 Sem isso, logs de containers crescem sem limite e enchem o disco:
 ```bash
 ! echo '{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" } }' | sudo tee /etc/docker/daemon.json
@@ -168,7 +168,7 @@ Sem isso, logs de containers crescem sem limite e enchem o disco:
 ```
 - **Validação**: `docker info --format '{{.LoggingDriver}}'` → `json-file`
 
-### [ ] 1.4 Grupo `docker` 👤
+### [x] 1.4 Grupo `docker` 👤 (24/10/2026)
 ```bash
 ! sudo usermod -aG docker $USER
 ```
@@ -176,13 +176,13 @@ Sem isso, logs de containers crescem sem limite e enchem o disco:
 - **Validação**: `docker run --rm hello-world` (sem sudo) e `docker compose version`
 - **Desfazer**: `sudo gpasswd -d $USER docker`
 
-### [ ] 1.5 NetBox: obter o netbox-docker na versão fixada 🤖
+### [x] 1.5 NetBox: obter o netbox-docker na versão fixada 🤖 (24/10/2026)
 - Resolver a pendência de compatibilidade: versão do provider OpenTofu → versão do NetBox suportada → tag do `netbox-docker` correspondente.
 - **Vendoring**: copiar o projeto nessa tag para `inventory/netbox/` (sem o `.git` dele), registrando a origem num arquivo `inventory/netbox/UPSTREAM` (URL + tag + data).
   - Por quê: o lab inteiro fica num só repositório e você vê exatamente o que muda quando atualizar.
 - **Validação**: `cat inventory/netbox/UPSTREAM` e `docker compose config` (o compose é válido)
 
-### [ ] 1.6 NetBox: configuração local e segredos 🤖
+### [x] 1.6 NetBox: configuração local e segredos 🤖 (24/10/2026)
 - `docker-compose.override.yml`:
   - Porta `127.0.0.1:8000:8080` (acessível só pelo notebook)
   - Imagens com tag fixada
@@ -193,17 +193,17 @@ Sem isso, logs de containers crescem sem limite e enchem o disco:
   - As senhas-padrão que vêm no `netbox-docker` são **substituídas** por senhas geradas.
 - **Validação**: `git status` não mostra `.env` em texto puro; `gitleaks detect` não encontra nada.
 
-### [ ] 1.7 NetBox: subir e criar o acesso 🤖
+### [x] 1.7 NetBox: subir e criar o acesso 🤖 (24/10/2026)
 ```bash
 mise run netbox:up
 docker compose ps                    # todos "healthy" (a 1ª subida demora alguns minutos: migrations)
 docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser
 ```
 - Criar um **token de API** na interface (`http://127.0.0.1:8000`) e guardá-lo em `secrets/netbox.yaml` (sops).
-- **Validação**: `curl -s -H "Authorization: Token <token>" http://127.0.0.1:8000/api/status/ | jq` retorna versão e status.
+- **Validação**: `curl -s -H "Authorization: Bearer <token>" http://127.0.0.1:8000/api/status/ | jq` retorna versão e status. (NetBox 4.6 usa tokens v2, `nbt_<chave>.<segredo>`, com `Bearer`; ao copiar da tela, não levar o prefixo `Bearer ` junto.)
 - **Desfazer**: `docker compose down` (mantém os dados) ou `docker compose down -v` (**apaga** os dados)
 
-### [ ] 1.8 MySQL: compose do schema próprio 🤖
+### [x] 1.8 MySQL: compose do schema próprio 🤖 (24/10/2026)
 `inventory/custom-db/compose.yaml`:
 - Imagem `mysql:8.4.x` (versão LTS, com tag exata)
 - Porta `127.0.0.1:3306:3306`, volume nomeado, limite de memória
@@ -211,17 +211,17 @@ docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser
 - `schema/` montado em `/docker-entrypoint-initdb.d` (executado só na **primeira** subida)
 - **Validação**: `docker compose exec mysql mysql -u root -p -e "SELECT VERSION();"`
 
-### [ ] 1.9 Sessão de modelagem: seu schema 👤 + 🤖
+### [ ] 1.9 Sessão de modelagem: seu schema 👤 + 🤖 (⏸ adiado em 24/10/2026: por ora só `schema/001_teste.sql`, uma tabela de teste)
 - **Você** desenha as tabelas: o que um inventário precisa guardar (hosts, IPs, funções, ambientes, relações).
 - **Claude** revisa: chaves primárias e estrangeiras, tipos (como guardar IP no MySQL), índices, normalização, e compara com o modelo do NetBox.
 - Resultado: `inventory/custom-db/schema/001_init.sql`, versionado.
 - **Validação**: recriar o banco do zero (`down -v` + `up`) e o schema é aplicado sozinho.
 
-### [ ] 1.10 Backup e teste de restauração 🤖
+### [x] 1.10 Backup e teste de restauração 🤖 (24/10/2026)
 - Seguir `manuais/backup-e-recuperacao.md`: dump do Postgres e do MySQL em `~/backups/`.
 - **Validação (obrigatória)**: restaurar o dump do NetBox num banco de teste e conferir os dados.
 
-### [ ] 1.11 Commit da fase 🤖
+### [x] 1.11 Commit da fase 🤖 (24/10/2026)
 - `git commit -m "feat(inventory): netbox e mysql com segredos via sops"`
 - **Marco da fase 1**: inventário funcionando, reproduzível e com backup testado.
 
@@ -368,7 +368,15 @@ Seguir "Recuperação do lab do zero" em `manuais/backup-e-recuperacao.md`: dest
 | 24/10/2026 | 0.5 | Python 3.14.9 em vez do 3.15.1 (compatibilidade das bibliotecas). Demais: as estáveis do dia, via aqua (ver `mise.toml`) |
 | 24/10/2026 | 0.6 | `.sops.yaml` cobre `secrets/*.yaml`, `*.json` e `*.env` (o plano usa dotenv no 1.6). Teste de ida e volta ok, inclusive descriptografando com a cópia do backup |
 | 24/10/2026 | 0.7 | Extras: `check-merge-conflict` e hook local `sops-cifrado` (barra arquivo em `secrets/` sem cifrar). Fixadores de espaço não mexem em `secrets/`. gitleaks fixado no SHA da v8.30.1 à mão (o `autoupdate` pegou a v8.30.0, porque a tag v8.30.1 está fora da branch padrão). Testes: token falso, segredo em texto puro e `.tf` mal formatado foram bloqueados; arquivo cifrado passou |
+| 24/10/2026 | 1.2 | Docker 29.9.2, containerd 2.4.2, buildx 0.38.1, compose 5.6.1 (repo `noble`); chave `9DC8…CD88` |
+| 24/10/2026 | 1.3/1.4 | Validado com `sg docker` (sessão ainda sem logout): `hello-world` ok, container novo com `json-file` 10m × 3 |
+| 24/10/2026 | 1.5 | Vendoring sem `.github/` e sem o `.gitignore` do upstream (ignorava o override). Corretores de espaço do pre-commit não mexem no código copiado (mantém idêntico ao upstream). A imagem `v4.6.5-5.0.2` será fixada no override (1.6); o compose do upstream usa a tag móvel `v4.6-5.0.2` |
+| 24/10/2026 | 1.6 | **Desvio (mais seguro)**: em vez de decifrar para `env/*.env`, o `inventory/netbox/compose.sh` usa `sops exec-env` (segredos só em memória); `env_file: !reset []` no override, e o `env/` do upstream foi removido. Imagens com tag exata + digest (netbox v4.6.5-5.0.2, postgres 18.6-alpine3.24, valkey 9.1.2-alpine3.24). Memória: 1g / 512m / 384m / 128m / 128m (~2,1 GB). `GRANIAN_WORKERS=2`. Testes do upstream removidos da cópia (gitleaks pegou credenciais fixas de teste). `check-yaml --unsafe` para aceitar `!reset`. Tasks: `mise run netbox[:up|:down]` |
+| 24/10/2026 | 1.7 | 1ª subida: migrações levaram ~6,5 min e o `up` desistiu pelo healthcheck (`start_period` 90s); bastou esperar e rodar `netbox:up` de novo para subir o worker. Memória em repouso: ~740 MB no total |
+| 24/10/2026 | 1.7 | Superusuário `lab`; token v2 com escrita, sem validade, em `secrets/netbox.yaml`. A cópia da tela trouxe o prefixo `Bearer ` junto (403); removido via pipe sops. Leitura (HTTP 200) e escrita (tag criada/apagada) ok |
+| 24/10/2026 | 1.8 | MySQL 8.4.13 (LTS) com digest; segredos via `inventory/custom-db/compose.sh` (mesmo padrão do NetBox). `performance_schema` desligado e buffer pool de 128M: ~190 MB em uso. Schema de verdade adiado (1.9); `001_teste.sql` cria `teste_hosts` com 2 linhas |
+| 24/10/2026 | 1.10 | `mise run backup` / `backup:testar`. Dumps cifrados com age (mesma chave do sops), nome com hora. Restauração conferida (usuários, tokens, 770 migrações; `teste_hosts`) e teste negativo: uma linha a mais no banco real fez o teste falhar |
 | 24/10/2026 | revisão | `tree` e `jq` na validação do 0.1; `gh` adicionado ao `mise.toml` (0.5), antes só citado no 3.6 |
 
 ### ❓ Dúvidas
-<!-- escreva aqui -->
+Ver [`05-duvidas.md`](05-duvidas.md).
