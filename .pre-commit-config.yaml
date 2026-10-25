@@ -13,6 +13,10 @@ repos:
       - id: check-added-large-files
       - id: check-merge-conflict
       - id: detect-private-key
+      # GitHub Free não protege branch de repo privado: aqui, commit direto na main é recusado
+      # (no notebook; no GitHub vale a disciplina do PR com CI verde, docs/manuais/git-e-commits.md)
+      - id: no-commit-to-branch
+        args: [--branch, main]
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
