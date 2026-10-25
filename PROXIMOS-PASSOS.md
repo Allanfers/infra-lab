@@ -1,0 +1,34 @@
+# Próximos passos
+
+> Atualizado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`).
+> Marque `[x]` ao concluir e apague o item quando ele virar um passo registrado em outro documento.
+
+## Estudo
+
+- [ ] **Consolidar conceitos de segredos e chaves**: reler `docs/fundamentos_para_estudo/01-chaves-e-segredos.md` e atualizar o `docs/duvidas.drawio` com a matriz corrigida (age / sops / consumidores).
+- [ ] **Exercitar git**: seguir a seção "Para experimentar" de `docs/fundamentos_para_estudo/git.md` (branch de teste, `git log --graph`, `git reflog`, `gh pr list`); fazer um PR completo sozinho.
+- [ ] **Perguntar sobre o mise**: como ele fixa versões, `mise.toml`, tasks, `mise exec` × shell ativado.
+- [ ] Levar os tópicos restantes do `docs/05-duvidas.md` (Docker e VMs/cloud-init) para `docs/fundamentos_para_estudo/`, um arquivo por tópico; o tópico 1 (git) já tem guia, falta escrever as perguntas.
+
+## Pendentes do plano de implantação
+
+- [ ] **1.9 Modelagem do schema do MySQL** (👤 + 🤖): hoje só existe a tabela de teste `schema/001_teste.sql`.
+- [ ] **3.4 Inventário próprio no MySQL** (🤖 + 👤): script que lê o NetBox e grava no schema do 1.9. Depende do 1.9.
+
+## Arrumação
+
+- [ ] Remover a ISO que sobrou do `virt-install` no passo 2.4, em `/var/lib/libvirt/boot/` (👤 sudo, terminal à parte).
+- [ ] Token da API do NetBox foi criado sem validade: definir uma data de expiração e registrar a rotação em `docs/manuais/segredos.md`.
+
+## Fases seguintes (fora do plano atual)
+
+- [ ] Observabilidade (`platform/observability/`)
+- [ ] IA (`docs/03-fase-ia.md`)
+- [ ] Kubernetes (`docs/02-fase-avancada.md`, `platform/k8s/`)
+
+Cada fase começa com um plano próprio, no mesmo formato do `docs/04-plano-implantacao.md`.
+
+## Lembretes para retomar
+
+- O lab não volta sozinho depois de um reboot: `mise run netbox:up`, `mise run mysql:up`; as VMs: `virsh start app01 db01` (ou `mise run tofu dev apply`).
+- Para liberar RAM sem perder nada: `mise run netbox:down`, `mise run mysql:down`, `virsh shutdown app01 db01`.
