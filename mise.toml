@@ -14,3 +14,15 @@ gh = "2.103.2"
 
 [env]
 LIBVIRT_DEFAULT_URI = "qemu:///system"
+
+[tasks.netbox]
+description = "docker compose do NetBox com os segredos do sops (ex.: mise run netbox ps)"
+run = "inventory/netbox/compose.sh"
+
+[tasks."netbox:up"]
+description = "Sobe o NetBox"
+run = "inventory/netbox/compose.sh up -d"
+
+[tasks."netbox:down"]
+description = "Para o NetBox (mantém os dados)"
+run = "inventory/netbox/compose.sh down"
