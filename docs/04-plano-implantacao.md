@@ -26,6 +26,10 @@
 | 9 | Orçamento de RAM do lab: ~8 GB |
 | 10 | Versões estáveis mais recentes no dia, **fixadas** (nada de `latest`) |
 | 12 | Este arquivo é o plano e o registro |
+| 13 | (25/10/2026) Fase 3 executada pelo Claude sem intervenção: repositório GitHub **privado** `infra-lab`; Claude abre e mescla os PRs com CI verde |
+| 14 | (25/10/2026) GitHub Free não protege branch em repo privado: fluxo de PR por disciplina; a validação do 3.8 passa a ser "o CI roda em todo PR" |
+| 15 | (25/10/2026) 3.4 (inventário MySQL) adiado, junto com o schema (1.9) |
+| 16 | (25/10/2026) 3.9 autorizado: destruir containers (com volumes) e VMs e reconstruir a partir do git, dos backups e da chave age |
 
 ## ⚠️ Pendências (confirmar no início da execução)
 
@@ -300,7 +304,7 @@ tofu destroy && tofu apply                              # teste de reprodutibili
 
 Objetivo: Ansible configurando as VMs a partir dos dois inventários, com o pipeline validando tudo.
 
-### [ ] 3.1 Ambiente do Ansible com uv 🤖
+### [x] 3.1 Ambiente do Ansible com uv 🤖 (25/10/2026)
 ```bash
 cd iac/ansible
 uv init --bare && uv add ansible-core==<X.Y.Z> pynetbox==<X.Y.Z> ansible-lint==<X.Y.Z> PyMySQL==<X.Y.Z>
@@ -309,24 +313,24 @@ uv run ansible-galaxy collection install -r requirements.yml   # netbox.netbox, 
 - `uv.lock` versionado: o ambiente Python inteiro fica reproduzível.
 - **Validação**: `uv run ansible --version`
 
-### [ ] 3.2 Inventário dinâmico: NetBox 🤖
+### [x] 3.2 Inventário dinâmico: NetBox 🤖 (25/10/2026)
 - `inventories/netbox.yml` (plugin `netbox.netbox.nb_inventory`), com grupos por função ou tag; token pela variável de ambiente (sops).
 - `ansible.cfg`: chave SSH do lab, usuário, sem verificação interativa de host no lab.
 - **Validação**: `uv run ansible-inventory -i inventories/netbox.yml --graph` e `uv run ansible all -m ping`
 
-### [ ] 3.3 Primeira role e playbook 🤖
+### [x] 3.3 Primeira role e playbook 🤖 (25/10/2026)
 - Role `base`: pacotes essenciais, fuso horário, atualizações automáticas de segurança, SSH endurecido (sem senha, sem root).
 - `playbooks/site.yml`.
 - **Validação**: `--check --diff` → aplicar → **segunda execução com `changed=0`** (idempotência).
 
-### [ ] 3.4 Inventário próprio: MySQL 🤖 + 👤
+### [ ] 3.4 Inventário próprio: MySQL 🤖 + 👤 (⏸ adiado em 25/10/2026, junto com o schema do 1.9)
 - Script Python (você escreve, Claude orienta) que:
   1. **Sincroniza**: lê as saídas do OpenTofu (`tofu output -json`) e grava as VMs no seu schema.
   2. **Inventário dinâmico**: lê o MySQL e gera o JSON que o Ansible entende (`--list`).
 - **Validação**: `ansible-inventory --graph` com os dois inventários mostra os mesmos hosts.
 - Comparação final: escrever em `docs/adr/` o que cada mundo exigiu (esforço, flexibilidade, manutenção).
 
-### [ ] 3.5 Linters no pre-commit 🤖
+### [x] 3.5 Linters no pre-commit 🤖 (25/10/2026)
 - Adicionar `tflint`, `ansible-lint` e `yamllint`; `pre-commit autoupdate --freeze`.
 - **Validação**: `pre-commit run --all-files` passa.
 
@@ -384,6 +388,10 @@ Seguir "Recuperação do lab do zero" em `manuais/backup-e-recuperacao.md`: dest
 | 25/10/2026 | 2.6 | Cifragem ativa desde o primeiro apply (`enforced` para state e planos); senha em `secrets/tofu.env`. Sem a senha: o tofu não roda; com senha errada: "decryption failed" |
 | 25/10/2026 | 2.7 | apply → "No changes"; destroy (10 recursos) → apply em ~11 s → "No changes"; SSH e cloud-init ok nas duas VMs. Uma alteração no lugar de um domínio deu "Provider produced inconsistent result" (VM criada desligada no diagnóstico); a 2ª execução convergiu. Atenção a esse bug do provider em updates de domínio |
 | 25/10/2026 | 2.8 | Provider `e-breuninger/netbox` 5.8.0 (usa `Bearer` para tokens `nbt_`). Registra cluster type `libvirt`, cluster `notebook`, prefixo 10.10.10.0/24, VMs com vCPU/memória/disco, interface `enp1s0`, MAC (objeto próprio no NetBox 4.6), IP primário e tags `opentofu` + `role-app`/`role-db` (para os grupos do Ansible). destroy removeu tudo do NetBox (26 recursos); apply recriou; "No changes". `mise run backup` passou a copiar o state (já cifrado) |
+| 25/10/2026 | 3.1 | ansible-core 2.21.5, ansible-lint 26.10.1, pynetbox 7.9.0, yamllint 1.38.0, pytz 2026.5 (exigido pela coleção netbox.netbox e não declarado) em `iac/ansible/` (uv, Python 3.14.9). Coleções netbox.netbox 3.23.1 e community.general 13.5.0 em `iac/ansible/collections/` (ignorado). Wrapper `iac/ansible/run.sh` / `mise run ansible <cmd>` |
+| 25/10/2026 | 3.2 | `nb_inventory` com token `Bearer`; só VMs ativas do cluster `notebook`; grupos `role_app`/`role_db` a partir das tags. `ansible_host` vem do IP primário (um `compose` manual sobrescrevia com o objeto inteiro) |
+| 25/10/2026 | 3.3 | Role `base`: pacotes, fuso UTC, `20auto-upgrades`, drop-in `10-lab.conf` do sshd (validado com `sshd -t`). 2ª execução `changed=0`; root recusado, chave ok |
+| 25/10/2026 | 3.5 | tflint (preset `recommended`, só em `iac/tofu/`), yamllint (`.yamllint.yaml`, ignora a cópia do netbox-docker e `secrets/`) e ansible-lint (perfil `production`). `tofu fmt` também restrito a `iac/tofu/` (as coleções do Ansible trazem `.tf` de teste). Os três testados com erros de propósito |
 | 24/10/2026 | revisão | `tree` e `jq` na validação do 0.1; `gh` adicionado ao `mise.toml` (0.5), antes só citado no 3.6 |
 
 ### ❓ Dúvidas
