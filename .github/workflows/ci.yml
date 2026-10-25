@@ -1,0 +1,57 @@
+# Validação estática em todo PR e push na main. O CI do GitHub não alcança o libvirt
+# nem o NetBox do notebook: plan e apply continuam locais (docs/manuais/mudancas-de-infra.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Não há state no CI (init -backend=false); a senha real do state fica no sops.
+      TF_VAR_state_passphrase: ci-somente-validate-sem-state
+    steps:
+      # Actions fixadas pelo SHA do commit (docs/manuais/versoes-e-dependencias.md)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0             # histórico completo para o gitleaks
+          persist-credentials: false
+
+      - name: Ferramentas do mise.toml (mesmas versões do notebook)
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+
+      - name: Ambiente do Ansible (uv.lock + coleções)
+        working-directory: iac/ansible
+        run: |
+          uv sync --frozen
+          uv run --frozen ansible-galaxy collection install -r requirements.yml
+
+      - name: pre-commit (fmt, tflint, yamllint, ansible-lint, gitleaks, sops...)
+        env:
+          SKIP: no-commit-to-branch  # o checkout de um push na main fica na própria main
+        run: pre-commit run --all-files --show-diff-on-failure
+
+      - name: tofu validate
+        working-directory: iac/tofu/envs/dev
+        run: |
+          tofu init -backend=false -input=false
+          tofu validate
+
+      - name: gitleaks no histórico inteiro
+        run: gitleaks git . --no-banner --redact
+
+      - name: trivy config (más configurações em IaC e Dockerfiles)
+        run: >-
+          trivy config --exit-code 1 --severity HIGH,CRITICAL
+          --skip-dirs inventory/netbox --skip-dirs iac/ansible/collections --skip-dirs iac/ansible/.venv .
