@@ -1,0 +1,10 @@
+#cloud-config
+# Mínimo para a automação entrar; o resto é do Ansible (fase 3).
+hostname: ${hostname}
+users:
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+ssh_pwauth: false

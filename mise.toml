@@ -47,6 +47,10 @@ run = "scripts/backup.sh"
 description = "Restaura o backup mais recente em bancos de teste e compara com os reais"
 run = "scripts/backup-testar.sh"
 
+[tasks.tofu]
+description = "tofu com os segredos do sops (ex.: mise run tofu dev plan)"
+run = "iac/tofu/tofu.sh"
+
 [tasks."vm:imagem"]
 description = "Baixa e verifica a imagem base das VMs"
 run = "targets/vm-images/ubuntu-24.04.sh"
