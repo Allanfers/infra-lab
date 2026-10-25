@@ -1,0 +1,32 @@
+# MySQL do inventário com schema próprio (passo 1.8).
+# - Segredos: variáveis de ambiente injetadas pelo ./compose.sh a partir de secrets/mysql.env (sops).
+# - schema/*.sql roda só na PRIMEIRA subida (volume vazio). Para reaplicar: ./compose.sh down -v && ./compose.sh up -d
+name: custom-db
+
+services:
+  mysql:
+    image: docker.io/library/mysql:8.4.13-oraclelinux9@sha256:76f0358884cb92d9a086d24e5671c38048d3fef40f2588703d73eb55392d6b69
+    environment:
+      MYSQL_DATABASE: inventario
+      MYSQL_USER: inventario
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?use ./compose.sh ou mise run mysql}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?use ./compose.sh ou mise run mysql}
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF     # economiza ~200 MB de RAM; não precisamos das métricas internas
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./schema:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # MYSQL_PWD em vez de -p<senha>: a senha não aparece na lista de processos
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -u root --silent"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+
+volumes:
+  mysql-data:

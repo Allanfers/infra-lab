@@ -26,3 +26,15 @@ run = "inventory/netbox/compose.sh up -d"
 [tasks."netbox:down"]
 description = "Para o NetBox (mantém os dados)"
 run = "inventory/netbox/compose.sh down"
+
+[tasks.mysql]
+description = "docker compose do MySQL com os segredos do sops (ex.: mise run mysql ps)"
+run = "inventory/custom-db/compose.sh"
+
+[tasks."mysql:up"]
+description = "Sobe o MySQL"
+run = "inventory/custom-db/compose.sh up -d --wait"
+
+[tasks."mysql:down"]
+description = "Para o MySQL (mantém os dados)"
+run = "inventory/custom-db/compose.sh down"
