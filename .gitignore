@@ -22,3 +22,7 @@ sandbox/
 *.qcow2
 *.img
 *.iso
+
+# Ansible: coleções instaladas a partir do requirements.yml
+iac/ansible/collections/
+iac/ansible/.ansible/

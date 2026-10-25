@@ -54,3 +54,11 @@ run = "iac/tofu/tofu.sh"
 [tasks."vm:imagem"]
 description = "Baixa e verifica a imagem base das VMs"
 run = "targets/vm-images/ubuntu-24.04.sh"
+
+[tasks.ansible]
+description = "Comandos do Ansible com o inventário do NetBox (ex.: mise run ansible ansible-inventory --graph)"
+run = "iac/ansible/run.sh"
+
+[tasks."ansible:site"]
+description = "Aplica playbooks/site.yml em todas as VMs"
+run = "iac/ansible/run.sh ansible-playbook playbooks/site.yml"
