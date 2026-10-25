@@ -46,3 +46,7 @@ run = "scripts/backup.sh"
 [tasks."backup:testar"]
 description = "Restaura o backup mais recente em bancos de teste e compara com os reais"
 run = "scripts/backup-testar.sh"
+
+[tasks."vm:imagem"]
+description = "Baixa e verifica a imagem base das VMs"
+run = "targets/vm-images/ubuntu-24.04.sh"
