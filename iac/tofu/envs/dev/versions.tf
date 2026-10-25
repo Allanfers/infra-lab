@@ -6,6 +6,10 @@ terraform {
       source  = "dmacvicar/libvirt"
       version = "0.9.9"
     }
+    netbox = {
+      source  = "e-breuninger/netbox"
+      version = "5.8.0" # suporta NetBox até 4.6.5 (ver inventory/netbox/UPSTREAM)
+    }
   }
 
   # State e planos cifrados (recurso do OpenTofu). A senha vem de secrets/tofu.env
@@ -31,3 +35,6 @@ terraform {
 provider "libvirt" {
   uri = "qemu:///system"
 }
+
+# URL e token vêm de NETBOX_SERVER_URL e NETBOX_API_TOKEN (secrets/netbox.yaml, via iac/tofu/tofu.sh).
+provider "netbox" {}

@@ -5,8 +5,8 @@ locals {
   # IP fixo por VM. O MAC é derivado do IP (10.10.10.11 -> 52:54:00:0a:0a:0b) e a
   # reserva de DHCP da rede entrega sempre o mesmo IP para aquele MAC.
   vms = {
-    app01 = { ip = cidrhost(local.network_cidr, 11), vcpu = 1, memory_mib = 1024, disk_gib = 10 }
-    db01  = { ip = cidrhost(local.network_cidr, 12), vcpu = 1, memory_mib = 1024, disk_gib = 10 }
+    app01 = { ip = cidrhost(local.network_cidr, 11), role = "app", vcpu = 1, memory_mib = 1024, disk_gib = 10 }
+    db01  = { ip = cidrhost(local.network_cidr, 12), role = "db", vcpu = 1, memory_mib = 1024, disk_gib = 10 }
   }
 
   macs = {
