@@ -2,7 +2,7 @@
 # - Segredos: variáveis de ambiente injetadas pelo ./compose.sh a partir de secrets/netbox.env (sops).
 #   O sops não grava segredo em disco, mas o Docker guarda as variáveis na configuração do container
 #   (docker inspect). Os env/*.env do upstream não são usados (env_file: !reset).
-# - Imagens: tag exata + digest. Porta só em 127.0.0.1. Limite de memória por container.
+# - Imagens: tag exata + digest. Portas só em 127.0.0.1 (NetBox 8000, Postgres 5432). Limite de memória por container.
 name: netbox
 
 x-netbox-env: &netbox-env
@@ -53,6 +53,8 @@ services:
       POSTGRES_DB: netbox
       POSTGRES_USER: netbox
       POSTGRES_PASSWORD: ${DB_PASSWORD:?use ./compose.sh ou mise run netbox}
+    ports:
+      - "127.0.0.1:5432:5432"   # só no notebook, para clientes SQL (DBeaver, SQLTools, pgcli)
     mem_limit: 384m
 
   redis:

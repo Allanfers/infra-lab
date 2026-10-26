@@ -295,10 +295,11 @@ O wrapper é necessário porque `docker compose exec` lê o arquivo do compose (
 docker exec -it netbox-postgres-1 psql -U netbox netbox
 ```
 
-**Cliente gráfico (DBeaver) no host**, em `127.0.0.1:3306`, que precisa da senha digitada: extraia só o valor necessário:
+**Cliente no host** (DBeaver, SQLTools, pgcli), em `127.0.0.1:3306` (MySQL) ou `127.0.0.1:5432` (Postgres, publicado em 26/10/2026), que precisa da senha digitada: extraia só o valor necessário. Pela porta, o Postgres exige senha (`scram-sha-256`): a conexão chega pela rede do Docker, não como conexão local.
 
 ```bash
 sops -d --extract '["MYSQL_PASSWORD"]' secrets/mysql.env              # imprime na tela
+sops -d --extract '["DB_PASSWORD"]' secrets/netbox.env                # usuário netbox do Postgres
 sops -d --extract '["MYSQL_PASSWORD"]' secrets/mysql.env | xclip -selection clipboard
 ```
 
