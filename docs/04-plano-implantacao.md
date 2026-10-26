@@ -215,7 +215,7 @@ docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser
 - `schema/` montado em `/docker-entrypoint-initdb.d` (executado só na **primeira** subida)
 - **Validação**: `docker compose exec mysql mysql -u root -p -e "SELECT VERSION();"`
 
-### [ ] 1.9 Sessão de modelagem: seu schema 👤 + 🤖 (⏸ adiado em 24/10/2026: por ora só `schema/001_teste.sql`, uma tabela de teste)
+### [ ] 1.9 Sessão de modelagem: seu schema 👤 + 🤖 (⏸ adiado em 24/10/2026: por ora só `schema/001_teste.sql`, uma tabela de teste; continua em `06-plano-implementacao-banco-de-dados.md`)
 - **Você** desenha as tabelas: o que um inventário precisa guardar (hosts, IPs, funções, ambientes, relações).
 - **Claude** revisa: chaves primárias e estrangeiras, tipos (como guardar IP no MySQL), índices, normalização, e compara com o modelo do NetBox.
 - Resultado: `inventory/custom-db/schema/001_init.sql`, versionado.
@@ -323,7 +323,7 @@ uv run ansible-galaxy collection install -r requirements.yml   # netbox.netbox, 
 - `playbooks/site.yml`.
 - **Validação**: `--check --diff` → aplicar → **segunda execução com `changed=0`** (idempotência).
 
-### [ ] 3.4 Inventário próprio: MySQL 🤖 + 👤 (⏸ adiado em 25/10/2026, junto com o schema do 1.9)
+### [ ] 3.4 Inventário próprio: MySQL 🤖 + 👤 (⏸ adiado em 25/10/2026, junto com o schema do 1.9; continua em `06-plano-implementacao-banco-de-dados.md`)
 - Script Python (você escreve, Claude orienta) que:
   1. **Sincroniza**: lê as saídas do OpenTofu (`tofu output -json`) e grava as VMs no seu schema.
   2. **Inventário dinâmico**: lê o MySQL e gera o JSON que o Ansible entende (`--list`).

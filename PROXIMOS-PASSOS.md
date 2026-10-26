@@ -3,7 +3,7 @@
 > Atualizado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`).
 > Marque `[x]` ao concluir e apague o item quando ele virar um passo registrado em outro documento.
 
-## Estudo
+## Estudo - Conceitos
 
 - [x] **Consolidar conceitos de segredos e chaves** (25/10/2026): `docs/fundamentos_para_estudo/01-chaves-e-segredos.md`; o `docs/duvidas.drawio` é rascunho de estudo.
 - [x] **Perguntar sobre o mise** (26/10/2026): `docs/fundamentos_para_estudo/mise-e-wrappers.md`.
@@ -11,10 +11,17 @@
 - [ ] **Exercitar git** (para depois): seguir a seção "Para experimentar" de `docs/fundamentos_para_estudo/git.md` (branch de teste, `git log --graph`, `git reflog`, `gh pr list`); fazer um PR completo sozinho.
 - [ ] Levar os tópicos restantes do `docs/05-duvidas.md` (Docker e VMs/cloud-init) para `docs/fundamentos_para_estudo/`, um arquivo por tópico; o tópico 1 (git) já tem guia, falta escrever as perguntas.
 
+## Estudo - Operacionais
+
+- [ ] **Instalar cliente SQL para PostgreSQL e MySQL**. Objetivo: explorar os bancos (o do NetBox e o `inventario`).
+- [ ] **Preparar manual de acesso manual aos bancos** para explorá-los (em `docs/manuais/`; ponto de partida: §7 de `docs/fundamentos_para_estudo/01-chaves-e-segredos.md`).
+- [ ] **Refletir e pesquisar sobre práticas de modelagem de banco de dados para infraestrutura** (CMDB, fonte de verdade, como o NetBox modela).
+
+Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
+
 ## Pendentes do plano de implantação
 
-- [ ] **1.9 Modelagem do schema do MySQL** (👤 + 🤖): hoje só existe a tabela de teste `schema/001_teste.sql`.
-- [ ] **3.4 Inventário próprio no MySQL** (🤖 + 👤): script que lê o NetBox e grava no schema do 1.9. Depende do 1.9.
+- [ ] **Banco de dados: inventário próprio no MySQL**, em `docs/06-plano-implementacao-banco-de-dados.md` (antigos 1.9, modelagem do schema, e 3.4, inventário próprio). Hoje só existe a tabela de teste `schema/001_teste.sql`.
 
 ## Arrumação
 
