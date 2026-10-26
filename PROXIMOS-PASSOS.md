@@ -31,5 +31,5 @@ Cada fase começa com um plano próprio, no mesmo formato do `docs/04-plano-impl
 
 ## Lembretes para retomar
 
-- O lab não volta sozinho depois de um reboot: `mise run netbox:up`, `mise run mysql:up`; as VMs: `virsh start app01 db01` (ou `mise run tofu dev apply`).
-- Para liberar RAM sem perder nada: `mise run netbox:down`, `mise run mysql:down`, `virsh shutdown app01 db01`.
+- O lab não volta sozinho depois de um reboot: `mise run netbox:up`, `mise run mysql:up`; as VMs: `virsh start app01 && virsh start db01` (ou `mise run tofu dev apply`).
+- Para liberar RAM sem perder nada: `mise run netbox:down`, `mise run mysql:down`, `virsh shutdown app01 && virsh shutdown db01`.
