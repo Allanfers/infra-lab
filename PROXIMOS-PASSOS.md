@@ -25,8 +25,8 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 
 ## Arrumação
 
-- [ ] Remover a ISO que sobrou do `virt-install` no passo 2.4, em `/var/lib/libvirt/boot/` (👤 sudo, terminal à parte).
-- [ ] Token da API do NetBox foi criado sem validade: definir uma data de expiração e registrar a rotação em `docs/manuais/segredos.md`.
+- [x] ISO do `virt-install` (passo 2.4) em `/var/lib/libvirt/boot/` (26/10/2026): a pasta já estava vazia; o próprio `virt-install` apagou a ISO. Sobrou só o pool `boot-scratch` do libvirt, vazio e inofensivo.
+- [x] Validade do token da API do NetBox (26/10/2026): decidido manter sem validade, por ser um lab.
 
 ## Fases seguintes (fora do plano atual)
 
