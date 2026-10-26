@@ -5,9 +5,9 @@
 
 ## Estudo
 
-- [ ] **Consolidar conceitos de segredos e chaves**: reler `docs/fundamentos_para_estudo/01-chaves-e-segredos.md` e atualizar o `docs/duvidas.drawio` com a matriz corrigida (age / sops / consumidores).
-- [ ] **Exercitar git**: seguir a seção "Para experimentar" de `docs/fundamentos_para_estudo/git.md` (branch de teste, `git log --graph`, `git reflog`, `gh pr list`); fazer um PR completo sozinho.
+- [x] **Consolidar conceitos de segredos e chaves** (25/10/2026): `docs/fundamentos_para_estudo/01-chaves-e-segredos.md`; o `docs/duvidas.drawio` é rascunho de estudo.
 - [ ] **Perguntar sobre o mise**: como ele fixa versões, `mise.toml`, tasks, `mise exec` × shell ativado.
+- [ ] **Exercitar git** (para depois): seguir a seção "Para experimentar" de `docs/fundamentos_para_estudo/git.md` (branch de teste, `git log --graph`, `git reflog`, `gh pr list`); fazer um PR completo sozinho.
 - [ ] Levar os tópicos restantes do `docs/05-duvidas.md` (Docker e VMs/cloud-init) para `docs/fundamentos_para_estudo/`, um arquivo por tópico; o tópico 1 (git) já tem guia, falta escrever as perguntas.
 
 ## Pendentes do plano de implantação
