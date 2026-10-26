@@ -87,7 +87,7 @@ Consequências práticas:
 
 ## 4. Setup: o que cada ferramenta precisa
 
-Visão em matriz (a mesma do `duvidas.drawio`, corrigida):
+Visão em matriz (a do rascunho `../duvidas.drawio`, corrigida):
 
 | | age | sops | ferramentas que consomem (§6) |
 |---|---|---|---|
