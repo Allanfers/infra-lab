@@ -49,7 +49,7 @@ Cada decisão é fechada no passo indicado e registrada aqui.
 
 ## Fase 0: preparação
 
-### [ ] 0.1 Ferramentas para explorar os bancos 👤 + 🤖
+### [x] 0.1 Ferramentas para explorar os bancos 👤 + 🤖 (26/10/2026)
 - Instalar um cliente SQL para PostgreSQL e MySQL (item "Estudo - Operacionais" do `PROXIMOS-PASSOS.md`).
 - Manual de acesso manual aos dois bancos em `manuais/` (console e cliente gráfico, sem expor senha: `fundamentos_para_estudo/01-chaves-e-segredos.md` §7).
 - **Validação**: abrir o banco do NetBox e o `inventario` pelo cliente, só leitura.
@@ -138,3 +138,4 @@ Antes das tabelas, as consultas. Exemplos:
 | Data | Passo | Observação / desvio / problema |
 |---|---|---|
 | 26/10/2026 | — | Plano criado a partir dos passos 1.9 e 3.4 do `04-plano-implantacao.md` |
+| 26/10/2026 | 0.1 | Postgres do NetBox publicado em `127.0.0.1:5432` (PR #11). DBeaver (Flatpak, instalação do sistema) e SQLTools conectados aos dois bancos. Manual: `fundamentos_para_estudo/manual-banco-de-dados.md`. Primeira tentativa no Postgres falhou por senha copiada errada (o `sops --extract` não termina com quebra de linha) |

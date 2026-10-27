@@ -11,7 +11,7 @@
 | Host e porta | `127.0.0.1` / `5432` | `127.0.0.1` / `3306` |
 | Banco | `netbox` | `inventario` |
 | Usuário | `netbox` (dono do banco) | `inventario` (ou `root`) |
-| Senha | `DB_PASSWORD` em `secrets/netbox.env` | `MYSQL_PASSWORD` (ou `MYSQL_ROOT_PASSWORD`) em `secrets/mysql.env` |
+| Senha | `DB_PASSWORD` em `secrets/netbox.env` (sops -d --extract '["DB_PASSWORD"]' secrets/netbox.env) | `MYSQL_PASSWORD` (ou `MYSQL_ROOT_PASSWORD`) em `secrets/mysql.env` (sops -d --extract '["MYSQL_ROOT_PASSWORD"]' secrets/mysql.env) |
 | URL JDBC (DBeaver) | `jdbc:postgresql://127.0.0.1:5432/netbox` | `jdbc:mysql://127.0.0.1:3306/inventario` |
 | URI (SQLTools, pgcli, mycli) | `postgresql://netbox@127.0.0.1:5432/netbox` | `mysql://inventario@127.0.0.1:3306/inventario` |
 | Precisa estar no ar | `mise run netbox:up` | `mise run mysql:up` |

@@ -13,7 +13,7 @@
 
 ## Estudo - Operacionais
 
-- [ ] **Instalar cliente SQL para PostgreSQL e MySQL**. Objetivo: explorar os bancos (o do NetBox e o `inventario`). DBeaver e SQLTools, conforme o manual; o Postgres já está em `127.0.0.1:5432`.
+- [x] **Instalar cliente SQL para PostgreSQL e MySQL** (26/10/2026): DBeaver e SQLTools conectados aos dois bancos, conforme `docs/fundamentos_para_estudo/manual-banco-de-dados.md`.
 - [x] **Preparar manual de acesso manual aos bancos** (26/10/2026): `docs/fundamentos_para_estudo/manual-banco-de-dados.md`.
 - [ ] **Refletir e pesquisar sobre práticas de modelagem de banco de dados para infraestrutura** (CMDB, fonte de verdade, como o NetBox modela).
 
