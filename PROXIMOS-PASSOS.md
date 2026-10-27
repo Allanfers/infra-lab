@@ -13,8 +13,8 @@
 
 ## Estudo - Operacionais
 
-- [ ] **Instalar cliente SQL para PostgreSQL e MySQL**. Objetivo: explorar os bancos (o do NetBox e o `inventario`).
-- [ ] **Preparar manual de acesso manual aos bancos** para explorá-los (em `docs/manuais/`; ponto de partida: §7 de `docs/fundamentos_para_estudo/01-chaves-e-segredos.md`).
+- [ ] **Instalar cliente SQL para PostgreSQL e MySQL**. Objetivo: explorar os bancos (o do NetBox e o `inventario`). DBeaver e SQLTools, conforme o manual; o Postgres já está em `127.0.0.1:5432`.
+- [x] **Preparar manual de acesso manual aos bancos** (26/10/2026): `docs/fundamentos_para_estudo/manual-banco-de-dados.md`.
 - [ ] **Refletir e pesquisar sobre práticas de modelagem de banco de dados para infraestrutura** (CMDB, fonte de verdade, como o NetBox modela).
 
 Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
