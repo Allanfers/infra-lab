@@ -19,6 +19,13 @@
 
 Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 
+## Projeto Claude web
+
+- [x] **Criar projeto no Claude web para pesquisas mais profundas** (31/10/2026): instruções em `docs/fundamentos_para_estudo/projeto-claude-ai.md`; conhecimento sincronizado pela pasta `claude_web_project_brain/`.
+- [ ] **Finalizar o contexto do projeto web**: decidir o que entra em `claude_web_project_brain/` e sincronizar.
+- [ ] **Entender no projeto web a melhor forma de inserir equipamentos de rede Arista no lab** (cEOS em container, vEOS em VM, containerlab; consumo de RAM).
+- [ ] **Trazer para o lab, no Claude Code, o deploy de Arista**, a partir da conclusão do item anterior.
+
 ## Pendentes do plano de implantação
 
 - [ ] **Banco de dados: inventário próprio no MySQL**, em `docs/06-plano-implementacao-banco-de-dados.md` (antigos 1.9, modelagem do schema, e 3.4, inventário próprio). Hoje só existe a tabela de teste `schema/001_teste.sql`.
