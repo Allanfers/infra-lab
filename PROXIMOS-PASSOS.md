@@ -22,7 +22,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 ## Projeto Claude web
 
 - [x] **Criar projeto no Claude web para pesquisas mais profundas** (31/10/2026): instruções em `docs/fundamentos_para_estudo/projeto-claude-ai.md`; conhecimento sincronizado pela pasta `claude_web_project_brain/`.
-- [ ] **Finalizar o contexto do projeto web**: decidir o que entra em `claude_web_project_brain/` e sincronizar.
+- [x] **Finalizar o contexto do projeto web** (01/11/2026): cinco arquivos em `claude_web_project_brain/` e instruções enxugadas em `projeto-claude-ai.md`. Falta só sincronizar no claude.ai (Add from GitHub → a pasta).
 - [ ] **Entender no projeto web a melhor forma de inserir equipamentos de rede Arista no lab** (cEOS em container, vEOS em VM, containerlab; consumo de RAM).
 - [ ] **Trazer para o lab, no Claude Code, o deploy de Arista**, a partir da conclusão do item anterior.
 
