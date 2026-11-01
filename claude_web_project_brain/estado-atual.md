@@ -9,13 +9,13 @@
 - Estudo de segredos e chaves (sops + age) e de mise e wrappers.
 - Clientes SQL (DBeaver e SQLTools) conectados aos dois bancos; manual de acesso.
 - Análise do modelo de dados do NetBox (198 tabelas).
-- Mapa de aprendizado e este projeto web.
+- Mapa de aprendizado e este projeto web (contexto sincronizado).
 
 ## Em andamento
 
 **Projeto web**
-- Finalizar o contexto do projeto (esta pasta).
-- Pesquisar a melhor forma de colocar equipamentos de rede **Arista** no lab: cEOS em container, vEOS em VM, containerlab; consumo de RAM; como registrar no NetBox e configurar por automação. Depois, o deploy no lab pelo Claude Code.
+- **Arista**: pesquisa sobre como colocar equipamentos de rede Arista no lab concluída. Próximo: estruturar aqui o plano do deploy (no formato dos planos do repositório: objetivo, decisões, fases, passos com validação) e levar ao Claude Code para executar.
+- **Servidores MCP no lab**: pesquisa iniciada em 01/11/2026. Próximo: concluir a pesquisa, estruturar o plano aqui e levar ao Claude Code. Ligado ao tópico 12 (IA aplicada à operação) e a `docs/03-fase-ia.md`.
 
 **Banco de dados** (plano `docs/06-plano-implementacao-banco-de-dados.md`)
 - Fase 0: 0.1 feito. Próximos: **0.2** estudar o modelo do NetBox no DBeaver; **0.3** listar as perguntas que o inventário precisa responder.

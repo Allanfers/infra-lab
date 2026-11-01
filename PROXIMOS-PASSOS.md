@@ -1,6 +1,6 @@
 # Próximos passos
 
-> Atualizado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`).
+> Criado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`). Atualizado em 01/11/2026.
 > Marque `[x]` ao concluir e apague o item quando ele virar um passo registrado em outro documento.
 
 ## Estudo - Conceitos
@@ -22,9 +22,11 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 ## Projeto Claude web
 
 - [x] **Criar projeto no Claude web para pesquisas mais profundas** (31/10/2026): instruções em `docs/fundamentos_para_estudo/projeto-claude-ai.md`; conhecimento sincronizado pela pasta `claude_web_project_brain/`.
-- [x] **Finalizar o contexto do projeto web** (01/11/2026): cinco arquivos em `claude_web_project_brain/` e instruções enxugadas em `projeto-claude-ai.md`. Falta só sincronizar no claude.ai (Add from GitHub → a pasta).
-- [ ] **Entender no projeto web a melhor forma de inserir equipamentos de rede Arista no lab** (cEOS em container, vEOS em VM, containerlab; consumo de RAM).
-- [ ] **Trazer para o lab, no Claude Code, o deploy de Arista**, a partir da conclusão do item anterior.
+- [x] **Finalizar o contexto do projeto web** (01/11/2026): cinco arquivos em `claude_web_project_brain/` e instruções enxugadas em `projeto-claude-ai.md`. Sincronizado no claude.ai.
+- [x] **Entender no projeto web a melhor forma de inserir equipamentos de rede Arista no lab** (01/11/2026): pesquisa concluída no projeto web.
+- [ ] **Estruturar no projeto web o plano do deploy de Arista** e trazer para o Claude Code (vira um `docs/0X-plano-…` no formato dos outros planos).
+- [ ] **Executar no lab, pelo Claude Code, o deploy de Arista**, seguindo esse plano.
+- [ ] **Servidores MCP no lab** (iniciado em 01/11/2026): pesquisa em andamento no projeto web. Falta estruturar o plano lá e trazer para o Claude Code. Ligado à fase de IA (`docs/03-fase-ia.md`, tópico 12 do mapa).
 
 ## Pendentes do plano de implantação
 

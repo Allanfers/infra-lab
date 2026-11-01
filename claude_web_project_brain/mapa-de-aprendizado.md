@@ -18,7 +18,9 @@
 | 11 | GitOps | ⏸ | Git como estado desejado, modelo pull, drift |
 | 12 | IA aplicada à operação | ⏸ | Local × API, tool use e MCP, agente com aprovação humana, evals |
 
-Tópico em pesquisa fora do mapa: **equipamentos de rede (Arista)** no lab. Ligado aos tópicos 2, 5 e 4 (container ou VM, modelagem no NetBox, configuração por automação).
+Frentes novas, ainda sem plano no repositório:
+- **Equipamentos de rede (Arista)**: pesquisa concluída, plano a estruturar. Ligado aos tópicos 2, 5 e 4 (container ou VM, modelagem no NetBox, configuração por automação).
+- **Servidores MCP no lab**: pesquisa em andamento. Antecipa parte do tópico 12 (IA dando acesso controlado a inventário e telemetria).
 
 ## O conceito que atravessa tudo: estado desejado × estado real
 
