@@ -14,6 +14,7 @@
 | `04-plano-implantacao.md` | Plano executado do setup inicial (fases 0 a 3), com registro de execução e problemas | 1–8 |
 | `05-duvidas.md` | Dúvidas respondidas: git, segredos, Docker com `mise run`, VMs e cloud-init | 1, 2, 7, 8 |
 | `06-plano-implementacao-banco-de-dados.md` | Plano do inventário próprio no MySQL: decisões D1–D8, fases 0 a 3 | 6 |
+| `07-plano-implementacao-rede-arista.md` | Plano dos switches Arista cEOS (ceos1, ceos2) via containerlab, com app01 e db01 atrás deles: objetivo, decisões DR1–DR17, fases 0 a 3 | 2, 4, 5 |
 
 ## Estudo (`docs/fundamentos_para_estudo/`)
 
@@ -27,7 +28,17 @@
 | `netbox-capacidades-e-modelagem.md` | Capacidades do NetBox, caso de uso de rede e VMware, análise do modelo de dados (198 tabelas) | 5, 6 |
 | `duvidas-do-setup.md` | Dúvidas do roteiro de ferramentas e onde cada uma foi respondida | 1–12 |
 | `mcp-remoto.md` | MCP remoto: transportes, Streamable HTTP, segurança, testes em camadas, CI/CD com código e infra separados | 12, 2, 3–5, 7, 8 |
+| `equipamentos-de-rede.md` | Equipamentos de rede no lab: Arista cEOS, containerlab e a rede virtual do Linux | 2, 4, 5 |
 | `projeto-claude-ai.md` | Como este projeto web foi montado e as instruções dele | — |
+
+## Implantação da rede (`docs/07-rede-arista/`)
+
+| Documento | Assunto | Tópicos do mapa |
+|---|---|---|
+| `fase-0-preparacao.md` | Fase 0: instalar o containerlab na versão fixada, importar a imagem cEOS-lab e medir a RAM | 2, 8 |
+| `fase-1-redes-de-dados.md` | Fase 1: redes isoladas rede-app e rede-db, segunda NIC de app01 e db01, registro no NetBox e endereços pelo Ansible | 3, 4, 5 |
+| `fase-2-switches.md` | Fase 2: ceos1 e ceos2 pelo containerlab, ligados às bridges das VMs, com linha de base de roteamento estático na startup-config | 2, 4 |
+| `fase-3-netbox-e-ansible.md` | Fase 3: switches no NetBox (DCIM) pelo OpenTofu e configuração Day 1 pelo Ansible lendo o NetBox | 3, 4, 5 |
 
 ## Manuais operacionais (`docs/manuais/`)
 
