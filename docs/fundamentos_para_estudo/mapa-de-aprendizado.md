@@ -2,7 +2,7 @@
 
 > O que se aprende e se exercita neste laboratório, dividido em tópicos conceituais.
 > Cada tópico aponta para o código do repositório e para os documentos que o explicam.
-> Situação em 31/10/2026: ✅ exercitado · 🔄 em andamento · ⏸ fase futura.
+> Situação em 02/11/2026: ✅ exercitado · 🔄 em andamento · ⏸ fase futura.
 
 | # | Tópico | Situação |
 |---|---|---|
@@ -17,7 +17,7 @@
 | 9 | [Observabilidade](#9-observabilidade) | ⏸ |
 | 10 | [Orquestração (Kubernetes)](#10-orquestração-kubernetes) | ⏸ |
 | 11 | [GitOps](#11-gitops) | ⏸ |
-| 12 | [IA aplicada à operação](#12-ia-aplicada-à-operação) | ⏸ |
+| 12 | [IA aplicada à operação](#12-ia-aplicada-à-operação) | 🔄 |
 
 O fio que liga todos está no fim: [Estado desejado × estado real](#o-conceito-que-atravessa-tudo-estado-desejado--estado-real).
 
@@ -156,7 +156,8 @@ O fio que liga todos está no fim: [Estado desejado × estado real](#o-conceito-
 - Agente que diagnostica e propõe um PR, com aprovação humana no `apply`.
 - Evals: injetar falhas controladas e medir a qualidade do diagnóstico.
 
-**Para estudar**: `docs/03-fase-ia.md`.
+**Onde está no lab**: primeiro passo em andamento, o MCP remoto (`docs/03.5-plano-implantacao-mcp-remoto/`): servidores MCP em container e na VM `mcp01`, com testes, CI/CD e acesso somente leitura ao NetBox.
+**Para estudar**: `docs/03-fase-ia.md` · `mcp-remoto.md`.
 
 ---
 

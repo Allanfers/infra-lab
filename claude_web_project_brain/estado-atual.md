@@ -1,7 +1,7 @@
 # Estado atual
 
 > Onde estou no lab. Atualizado ao fim de cada sessão de trabalho no Claude Code.
-> Última atualização: 01/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
+> Última atualização: 02/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
 
 ## Concluído
 
@@ -15,7 +15,14 @@
 
 **Projeto web**
 - **Arista**: pesquisa sobre como colocar equipamentos de rede Arista no lab concluída. Próximo: estruturar aqui o plano do deploy (no formato dos planos do repositório: objetivo, decisões, fases, passos com validação) e levar ao Claude Code para executar.
-- **Servidores MCP no lab**: pesquisa iniciada em 01/11/2026. Próximo: concluir a pesquisa, estruturar o plano aqui e levar ao Claude Code. Ligado ao tópico 12 (IA aplicada à operação) e a `docs/03-fase-ia.md`.
+
+**MCP remoto** (plano `docs/03.5-plano-implantacao-mcp-remoto/`, conceitos em `docs/fundamentos_para_estudo/mcp-remoto.md`; tópico 12)
+- Fase 1: servidor `lab-hello` em container no notebook — não iniciada.
+- Fase 2: testes, contrato, Trivy e publicação no GHCR — não iniciada.
+- Fase 3: VM `mcp01` e deploy por digest — não iniciada.
+- Fase 4: `netbox-mcp-server` somente leitura — não iniciada.
+- Fase 5: TLS com Caddy e gateway ToolHive (exploratória) — não iniciada.
+- Próximo: **fase 1**.
 
 **Banco de dados** (plano `docs/06-plano-implementacao-banco-de-dados.md`)
 - Fase 0: 0.1 feito. Próximos: **0.2** estudar o modelo do NetBox no DBeaver; **0.3** listar as perguntas que o inventário precisa responder.

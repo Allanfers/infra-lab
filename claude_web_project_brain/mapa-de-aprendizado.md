@@ -1,7 +1,7 @@
 # Mapa de aprendizado (versão curta)
 
 > Versão completa no repositório: `docs/fundamentos_para_estudo/mapa-de-aprendizado.md` (com o que se aprende em cada tópico e onde está no lab).
-> Estado em 01/11/2026: ✅ exercitado · 🔄 em andamento · ⏸ fase futura.
+> Estado em 02/11/2026: ✅ exercitado · 🔄 em andamento · ⏸ fase futura.
 
 | # | Tópico | Situação | Núcleo do tópico |
 |---|---|---|---|
@@ -16,11 +16,11 @@
 | 9 | Observabilidade | ⏸ | Métricas, logs, traces, alertas por sintoma, retenção |
 | 10 | Orquestração (Kubernetes) | ⏸ | Loop de reconciliação, objetos declarativos |
 | 11 | GitOps | ⏸ | Git como estado desejado, modelo pull, drift |
-| 12 | IA aplicada à operação | ⏸ | Local × API, tool use e MCP, agente com aprovação humana, evals |
+| 12 | IA aplicada à operação | 🔄 | Local × API, tool use e MCP, agente com aprovação humana, evals. Primeiro passo: MCP remoto (`docs/03.5-plano-implantacao-mcp-remoto/`) |
 
-Frentes novas, ainda sem plano no repositório:
+Frentes novas:
 - **Equipamentos de rede (Arista)**: pesquisa concluída, plano a estruturar. Ligado aos tópicos 2, 5 e 4 (container ou VM, modelagem no NetBox, configuração por automação).
-- **Servidores MCP no lab**: pesquisa em andamento. Antecipa parte do tópico 12 (IA dando acesso controlado a inventário e telemetria).
+- **MCP remoto**: plano no repositório (`docs/03.5-plano-implantacao-mcp-remoto/`), fases 1 a 5 não iniciadas. Primeiro passo do tópico 12 (IA dando acesso controlado a inventário e telemetria).
 
 ## O conceito que atravessa tudo: estado desejado × estado real
 
