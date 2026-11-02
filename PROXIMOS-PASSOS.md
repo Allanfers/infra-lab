@@ -1,6 +1,6 @@
 # Próximos passos
 
-> Criado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`). Atualizado em 01/11/2026.
+> Criado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`). Atualizado em 02/11/2026.
 > Marque `[x]` ao concluir e apague o item quando ele virar um passo registrado em outro documento.
 
 ## Estudo - Conceitos
@@ -26,11 +26,18 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 - [x] **Entender no projeto web a melhor forma de inserir equipamentos de rede Arista no lab** (01/11/2026): pesquisa concluída no projeto web.
 - [ ] **Estruturar no projeto web o plano do deploy de Arista** e trazer para o Claude Code (vira um `docs/0X-plano-…` no formato dos outros planos).
 - [ ] **Executar no lab, pelo Claude Code, o deploy de Arista**, seguindo esse plano.
-- [ ] **Servidores MCP no lab** (iniciado em 01/11/2026): pesquisa em andamento no projeto web. Falta estruturar o plano lá e trazer para o Claude Code. Ligado à fase de IA (`docs/03-fase-ia.md`, tópico 12 do mapa).
+- [x] **Servidores MCP no lab** (02/11/2026): pesquisa e plano estruturados no projeto web e trazidos ao repositório: `docs/03.5-plano-implantacao-mcp-remoto/` e `docs/fundamentos_para_estudo/mcp-remoto.md`. Execução em "Pendentes do plano de implantação".
 
 ## Pendentes do plano de implantação
 
 - [ ] **Banco de dados: inventário próprio no MySQL**, em `docs/06-plano-implementacao-banco-de-dados.md` (antigos 1.9, modelagem do schema, e 3.4, inventário próprio). Hoje só existe a tabela de teste `schema/001_teste.sql`.
+
+- [ ] **MCP remoto** (`docs/03.5-plano-implantacao-mcp-remoto/`, tópico 12), uma fase por branch e PR:
+  - [ ] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`).
+  - [ ] Fase 2: testes, contrato, Trivy e publicação no GHCR (`fase-2-testes-e-ci.md`).
+  - [ ] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`).
+  - [ ] Fase 4: `netbox-mcp-server` somente leitura (`fase-4-netbox-mcp.md`).
+  - [ ] Fase 5: TLS com Caddy e gateway ToolHive, exploratória (`fase-5-tls-e-gateway.md`).
 
 ## Arrumação
 
