@@ -24,8 +24,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 - [x] **Criar projeto no Claude web para pesquisas mais profundas** (31/10/2026): instruções em `docs/fundamentos_para_estudo/projeto-claude-ai.md`; conhecimento sincronizado pela pasta `claude_web_project_brain/`.
 - [x] **Finalizar o contexto do projeto web** (01/11/2026): cinco arquivos em `claude_web_project_brain/` e instruções enxugadas em `projeto-claude-ai.md`. Sincronizado no claude.ai.
 - [x] **Entender no projeto web a melhor forma de inserir equipamentos de rede Arista no lab** (01/11/2026): pesquisa concluída no projeto web.
-- [ ] **Estruturar no projeto web o plano do deploy de Arista** e trazer para o Claude Code (vira um `docs/0X-plano-…` no formato dos outros planos).
-- [ ] **Executar no lab, pelo Claude Code, o deploy de Arista**, seguindo esse plano.
+- [x] **Estruturar no projeto web o plano do deploy de Arista** (02/11/2026): `docs/07-plano-implementacao-rede-arista.md`, fases em `docs/07-rede-arista/` e conceitos em `docs/fundamentos_para_estudo/equipamentos-de-rede.md`. Execução em "Pendentes do plano de implantação".
 - [x] **Servidores MCP no lab** (02/11/2026): pesquisa e plano estruturados no projeto web e trazidos ao repositório: `docs/03.5-plano-implantacao-mcp-remoto/` e `docs/fundamentos_para_estudo/mcp-remoto.md`. Execução em "Pendentes do plano de implantação".
 
 ## Pendentes do plano de implantação
@@ -38,6 +37,12 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
   - [ ] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`).
   - [ ] Fase 4: `netbox-mcp-server` somente leitura (`fase-4-netbox-mcp.md`).
   - [ ] Fase 5: TLS com Caddy e gateway ToolHive, exploratória (`fase-5-tls-e-gateway.md`).
+
+- [ ] **Rede Arista** (`docs/07-rede-arista/`, plano em `docs/07-plano-implementacao-rede-arista.md`), uma fase por branch e PR:
+  - [ ] Fase 0: containerlab, imagem cEOS e medições (`fase-0-preparacao.md`).
+  - [ ] Fase 1: redes de dados e segunda NIC das VMs (`fase-1-redes-de-dados.md`).
+  - [ ] Fase 2: switches cEOS com linha de base estática (`fase-2-switches.md`).
+  - [ ] Fase 3: switches no NetBox e configuração pelo Ansible (`fase-3-netbox-e-ansible.md`). Bloqueada pela decisão aberta DR6.
 
 ## Arrumação
 

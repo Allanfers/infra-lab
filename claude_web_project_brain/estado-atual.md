@@ -13,8 +13,9 @@
 
 ## Em andamento
 
-**Projeto web**
-- **Arista**: pesquisa sobre como colocar equipamentos de rede Arista no lab concluída. Próximo: estruturar aqui o plano do deploy (no formato dos planos do repositório: objetivo, decisões, fases, passos com validação) e levar ao Claude Code para executar.
+**Rede Arista** (plano `docs/07-plano-implementacao-rede-arista.md`, fases em `docs/07-rede-arista/`, conceitos em `docs/fundamentos_para_estudo/equipamentos-de-rede.md`)
+- Plano e documentos de fase escritos; próximo: **Fase 0**.
+- Decisão aberta: **DR6** (conexões: onde os cabos são declarados e quem cria as bridges), bloqueia a Fase 3.
 
 **MCP remoto** (plano `docs/03.5-plano-implantacao-mcp-remoto/`, conceitos em `docs/fundamentos_para_estudo/mcp-remoto.md`; tópico 12)
 - Fase 1: servidor `lab-hello` em container no notebook — não iniciada.
