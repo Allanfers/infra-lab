@@ -16,6 +16,18 @@ trivy = "0.76.1"   # posterior ao ataque de 03/2026 (GHSA-69fq-xp46-6x23) e às 
 [env]
 LIBVIRT_DEFAULT_URI = "qemu:///system"
 
+[tasks."lab:up"]
+description = "Sobe o lab inteiro, em ordem: NetBox, MySQL e VMs"
+run = "scripts/lab.sh up"
+
+[tasks."lab:down"]
+description = "Para o lab inteiro (VMs, MySQL e NetBox), mantendo os dados"
+run = "scripts/lab.sh down"
+
+[tasks."lab:status"]
+description = "Estado dos containers e das VMs do lab"
+run = "scripts/lab.sh status"
+
 [tasks.netbox]
 description = "docker compose do NetBox com os segredos do sops (ex.: mise run netbox ps)"
 run = "inventory/netbox/compose.sh"

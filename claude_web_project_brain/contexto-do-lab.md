@@ -62,6 +62,7 @@ Toda ferramenta que precisa de segredo roda por um wrapper `.sh` chamado por uma
 
 | Task | O que faz |
 |---|---|
+| `mise run lab:up` / `lab:down` / `lab:status` | Sobe / para / mostra o lab inteiro: NetBox, MySQL e VMs (`scripts/lab.sh`) |
 | `mise run netbox:up` / `netbox:down` | Sobe / para o NetBox (`inventory/netbox/compose.sh`) |
 | `mise run mysql:up` / `mysql:down` | Sobe / para o MySQL (`inventory/custom-db/compose.sh`) |
 | `mise run tofu dev plan` / `apply` | OpenTofu no ambiente dev (`iac/tofu/tofu.sh`) |

@@ -1,7 +1,7 @@
 # Estado atual
 
 > Onde estou no lab. Atualizado ao fim de cada sessão de trabalho no Claude Code.
-> Última atualização: 02/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
+> Última atualização: 09/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
 
 ## Concluído
 
@@ -10,6 +10,7 @@
 - Clientes SQL (DBeaver e SQLTools) conectados aos dois bancos; manual de acesso.
 - Análise do modelo de dados do NetBox (198 tabelas).
 - Mapa de aprendizado e este projeto web (contexto sincronizado).
+- Tasks `lab:up` / `lab:down` / `lab:status` para subir e parar o lab inteiro.
 
 ## Em andamento
 
