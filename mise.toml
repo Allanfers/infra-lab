@@ -12,6 +12,7 @@ act = "0.2.89"
 gh = "2.103.2"
 trivy = "0.76.1"   # posterior ao ataque de 03/2026 (GHSA-69fq-xp46-6x23) e às correções de 06/2026
 "pipx:pre-commit" = "4.7.0"
+node = "22.23.4"   # só para o MCP Inspector (npx), usado no smoke dos servidores MCP
 
 [env]
 LIBVIRT_DEFAULT_URI = "qemu:///system"
@@ -75,3 +76,30 @@ run = "iac/ansible/run.sh"
 [tasks."ansible:site"]
 description = "Aplica playbooks/site.yml em todas as VMs"
 run = "iac/ansible/run.sh ansible-playbook playbooks/site.yml"
+
+# Servidores MCP (docs/03.5-plano-implantacao-mcp-remoto/). INSPECTOR_VERSION: versão fixada do
+# @modelcontextprotocol/inspector usado pelo smoke (mesma regra de espera de 7 dias das ferramentas).
+[tasks."mcp:hello:up"]
+description = "Sobe o servidor MCP lab-hello em 127.0.0.1:8100"
+dir = "apps/mcp-servers/lab-hello"
+run = "docker compose up -d --build --wait"
+
+[tasks."mcp:hello:down"]
+description = "Para o servidor MCP lab-hello"
+dir = "apps/mcp-servers/lab-hello"
+run = "docker compose down"
+
+[tasks."mcp:hello:logs"]
+description = "Logs do lab-hello"
+dir = "apps/mcp-servers/lab-hello"
+run = "docker compose logs -f"
+
+[tasks."mcp:hello:smoke"]
+description = "Fumaça e contrato do lab-hello local"
+env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "eco", SMOKE_ARGS = '{"texto":"fumaca"}' }
+run = "apps/mcp-servers/scripts/smoke.sh http://127.0.0.1:8100/mcp apps/mcp-servers/lab-hello/contrato/tools.json"
+
+[tasks."mcp:hello:contrato"]
+description = "Regrava o contrato do lab-hello a partir do servidor local"
+env = { INSPECTOR_VERSION = "2.13.0", GRAVAR_CONTRATO = "1" }
+run = "apps/mcp-servers/scripts/smoke.sh http://127.0.0.1:8100/mcp apps/mcp-servers/lab-hello/contrato/tools.json"

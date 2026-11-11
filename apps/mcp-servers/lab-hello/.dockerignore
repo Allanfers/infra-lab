@@ -1,0 +1,5 @@
+# Padrões sem "**/" valem só na raiz do contexto; __pycache__ aparece em src/.
+.venv
+**/__pycache__
+tests
+contrato

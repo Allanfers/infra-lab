@@ -28,6 +28,7 @@
 | `netbox-capacidades-e-modelagem.md` | Capacidades do NetBox, caso de uso de rede e VMware, análise do modelo de dados (198 tabelas) | 5, 6 |
 | `duvidas-do-setup.md` | Dúvidas do roteiro de ferramentas e onde cada uma foi respondida | 1–12 |
 | `mcp-remoto.md` | MCP remoto: transportes, Streamable HTTP, segurança, testes em camadas, CI/CD com código e infra separados | 12, 2, 3–5, 7, 8 |
+| `mcp-e-fastmcp-na-pratica.md` | MCP na prática (fase 1): anatomia de tool no FastMCP, protocolo observado com curl, container endurecido, smoke e contrato, MCP Inspector (CLI, TUI e abas), casos de uso, achados | 12, 2, 8 |
 | `equipamentos-de-rede.md` | Equipamentos de rede no lab: Arista cEOS, containerlab e a rede virtual do Linux | 2, 4, 5 |
 | `projeto-claude-ai.md` | Como este projeto web foi montado e as instruções dele | — |
 

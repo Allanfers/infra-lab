@@ -1,0 +1,28 @@
+# Só desenvolvimento local. Na mcp01 quem sobe o container é o Ansible (fase 3).
+services:
+  lab-hello:
+    build: .
+    image: mcp-lab-hello:dev
+    ports:
+      - "127.0.0.1:8100:8000"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8000"
+      FASTMCP_SHOW_SERVER_BANNER: "false"
+      FASTMCP_CHECK_FOR_UPDATES: "off"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - "no-new-privileges:true"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Na partida, checa a cada 1 s (até 15 s) em vez de esperar o primeiro interval de 30 s.
+      # start_interval exige Docker Engine 25+ (notebook: 29.9.2).
+      start_period: 15s
+      start_interval: 1s
