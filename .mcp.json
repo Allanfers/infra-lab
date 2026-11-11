@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lab-hello": {
+      "type": "http",
+      "url": "${MCP_LAB_HELLO_URL:-http://127.0.0.1:8100/mcp}"
+    }
+  }
+}
