@@ -519,6 +519,8 @@ No Claude Code, peça de novo a chamada de `eco`. No tcpdump, procure nas requis
 
 Funciona porque o tráfego é HTTP sem TLS no loopback. Anote o resultado e a versão do Claude Code (`claude --version`) no `estado-atual.md`.
 
+**Alternativa sem sudo (usada na execução, 15/11/2026):** um proxy HTTP de log em `127.0.0.1:8199` repassando para a 8100, com o Claude Code apontado para ele por `MCP_LAB_HELLO_URL=http://127.0.0.1:8199/mcp claude -p "..." --allowedTools mcp__lab-hello__eco`. Resultado com o Claude Code 2.1.325: **revisão 2026-07-28, sem sessão**. Sequência: `server/discover` → `prompts/list` → `resources/list` → `tools/list` → `tools/call` com `Mcp-Name: eco`; todas com `MCP-Protocol-Version: 2026-07-28` e `Mcp-Method`, nenhuma com `Mcp-Session-Id`. Na revisão nova, `server/discover` ocupa o lugar do `initialize`.
+
 ### 4.14 Exercício: proteção de Host e Origin
 
 Acrescente ao `environment` do `compose.yaml`:
@@ -545,7 +547,11 @@ Observado em 02/11/2026 (FastMCP 4.1.4/4.1.5):
 | `Host: atacante.example` | 200 | `421 Misdirected Request` |
 | `Origin: http://atacante.example` | 200 | `403 Forbidden Origin` |
 
-A lista `allowed_hosts` funcionou tanto com porta (`"127.0.0.1:8100"`) quanto sem (`"127.0.0.1"`). Prefira com porta: é mais restritiva.
+A lista `allowed_hosts` funcionou tanto com porta (`"127.0.0.1:8100"`) quanto sem (`"127.0.0.1"`). ~~Prefira com porta: é mais restritiva.~~ **Corrigido na execução (15/11/2026):** a comparação ignora a porta. Com a lista `["127.0.0.1:8100","localhost:8100"]`, `Host: 127.0.0.1:9999` e `Host: 127.0.0.1:8000` passam; só hostname fora da lista leva `421`. Por isso o healthcheck interno (`127.0.0.1:8000`) continua passando. A proteção vale também para o `/health`.
+
+Execução: com a proteção ligada, o curl acima com `Host` permitido devolveu `400` e não `200`, porque não manda os cabeçalhos MCP (rejeição do protocolo, depois de passar pela proteção). Com cabeçalhos completos (`mcp_list` de `mcp-curl.sh`), `200`.
+
+**Para a fase 3:** na `mcp01` o cliente envia `Host: 10.10.10.13:8100`, que hoje leva `421`. A lista precisa incluir `10.10.10.13` (e, na fase 5, `mcp01.lab.internal`).
 
 O primeiro resultado da coluna "desligada" é o motivo do exercício: sem a proteção, qualquer `Host` é aceito, que é exatamente a condição para um ataque de DNS rebinding.
 
@@ -640,16 +646,19 @@ Caminho A, branch `feat/mcp-lab-hello`.
 | `/health` responde | ✅ |
 | Inspector CLI lista as tools e chama `eco` | ✅ |
 | `contrato/tools.json` existe e o smoke passa | ✅ (exercício `texto` → `mensagem` falhou como esperado) |
-| Claude Code mostra `lab-hello` conectado | ✅ aprovado e `Connected`; falta registrar o teste da tool `eco` |
-| Revisão do protocolo do Claude Code (4.13) | ⏳ pendente (tcpdump). Indício no log do Uvicorn: só POSTs, sem `202` nem `GET /mcp`, o que sugere a geração 2026 |
+| Claude Code mostra `lab-hello` conectado | ✅ aprovado, `Connected`; `eco` com "teste do lab" devolveu "teste do lab" (Claude Code 2.1.325, `claude -p`) |
+| Revisão do protocolo do Claude Code (4.13) | ✅ 2026-07-28, sem sessão, `server/discover` no início (por proxy de log, sem sudo; o tcpdump fica como passo operacional opcional) |
 | RAM anotada | ✅ ~79 MiB ocioso |
-| Proteção Host/Origin (4.14) | ⏳ pendente |
+| Proteção Host/Origin (4.14) | ✅ ligada: `Host: atacante.example` → 421, `Origin: http://atacante.example` → 403; smoke e Claude Code continuam funcionando |
+
+**Fase 1 concluída em 15/11/2026.**
 
 Diferenças em relação ao texto original, já incorporadas acima:
 
 - `Mcp-Name` obrigatório em `tools/call` (4.5); exit 5 `tool_is_error` (4.6); era `legacy` por padrão no Inspector (4.7).
 - Base `python:3.14.9-slim`, `.dockerignore` com `**/__pycache__` (4.8); `start_period`/`start_interval` no healthcheck (4.9).
 - Python 3.14.9 (o levantamento tinha usado 3.13): sem ajustes.
+- `allowed_hosts` ignora a porta; a proteção também vale para o `/health` (4.14).
 
 Para a fase 2: `version=` no `FastMCP(...)` (o `serverInfo.version` mostra a versão do FastMCP), build em dois estágios (o binário `uv` ocupa 41 MB na imagem), smoke também com `--protocol-era modern`, FastMCP 4.1.6 e Inspector 2.14.0. Lista completa na seção 8 de `mcp-e-fastmcp-na-pratica.md`.
 

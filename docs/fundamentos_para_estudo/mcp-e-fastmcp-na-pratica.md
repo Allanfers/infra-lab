@@ -1,6 +1,6 @@
 # MCP e FastMCP na prática
 
-> O que a fase 1 do plano MCP construiu, como cada peça funciona por dentro e o que foi observado executando de verdade: anatomia de uma tool no FastMCP, o protocolo visto com curl, o container endurecido, o smoke e o MCP Inspector (CLI, TUI e seus menus). Tópico 12 do mapa, com ligações aos tópicos 2 e 8. Estado em 10/11/2026.
+> O que a fase 1 do plano MCP construiu, como cada peça funciona por dentro e o que foi observado executando de verdade: anatomia de uma tool no FastMCP, o protocolo visto com curl, o container endurecido, o smoke e o MCP Inspector (CLI, TUI e seus menus). Tópico 12 do mapa, com ligações aos tópicos 2 e 8. Estado em 15/11/2026.
 
 Teoria (papéis, transportes, segurança, CI/CD): `mcp-remoto.md`. Passo a passo: `docs/03.5-plano-implantacao-mcp-remoto/fase-1-servidor-local.md`.
 
@@ -168,7 +168,7 @@ Configurações por variável de ambiente usadas no lab (conferidas em `fastmcp/
 |---|---|
 | `FASTMCP_SHOW_SERVER_BANNER=false` | Tira o banner do log |
 | `FASTMCP_CHECK_FOR_UPDATES=off` | Não consulta o PyPI ao iniciar. **Observado** sem ela: o servidor imprime "Update available: 4.1.6", ou seja, fez uma chamada de saída à internet |
-| `FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true` + `FASTMCP_HTTP_ALLOWED_HOSTS` | Proteção contra DNS rebinding (passo 4.14 da fase 1) |
+| `FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true` + `FASTMCP_HTTP_ALLOWED_HOSTS` | Proteção contra DNS rebinding (passo 4.14 da fase 1). **Observado:** `Host` fora da lista → 421, `Origin` estranho → 403; a comparação **ignora a porta** (`127.0.0.1:9999` passa com a lista `["127.0.0.1:8100"]`) e vale também para o `/health` |
 
 ### 3.6 Resources e prompts (não usados ainda)
 
@@ -373,7 +373,17 @@ POST /mcp  200 OK
 
 A atribuição de cada linha é inferida pela sequência: o log mostra método e status, não o corpo. Compare com o `curl` da seção 4, que resolve tudo em **um** POST na revisão 2026. Esse é o custo da sessão.
 
-**Observado** com o Claude Code 2.1.321 (15/11/2026): no mesmo log só aparecem POSTs `200`, sem o `202` da notificação e sem o `GET /mcp`. É um indício de que ele usa a geração 2026; a confirmação é o tcpdump do passo 4.13.
+**Observado** com o Claude Code 2.1.325 (15/11/2026), por um proxy de log entre ele e o servidor: o Claude Code usa a **geração 2026-07-28, sem sessão**. Cada requisição leva `MCP-Protocol-Version: 2026-07-28` e `Mcp-Method`, e nenhuma leva `Mcp-Session-Id`:
+
+```
+POST server/discover     ← substitui o initialize: o que o servidor oferece
+POST prompts/list
+POST resources/list
+POST tools/list
+POST tools/call          ← com Mcp-Name: eco
+```
+
+Ou seja: o smoke (Inspector, `legacy`) e o Claude Code (`modern`) exercitam gerações diferentes do mesmo servidor. As duas funcionam no FastMCP 4.1.5.
 
 ### 7.3 Os menus (abas) da TUI
 
@@ -448,6 +458,8 @@ A registrar no documento da fase 1:
 | 7 | FastMCP 4.1.6 e Inspector 2.14.0 saíram depois do plano | Manter 4.1.5 e 2.13.0 (regra de 7 dias); atualizar na fase 2 |
 | 8 | Imagem com 41 MB do `uv` que só serve no build | Build em dois estágios na fase 2 |
 | 9 | Modo web do Inspector falha com `Cannot find native binding` | Não bloqueia; usar CLI e TUI |
+| 10 | Claude Code 2.1.325 usa a revisão 2026-07-28, sem sessão, começando por `server/discover` | Registrado; o smoke testa a outra geração (item 6) |
+| 11 | `allowed_hosts` ignora a porta e protege também o `/health` | Na `mcp01` (fase 3), incluir `10.10.10.13` na lista, senão o cliente leva 421 |
 
 ---
 
