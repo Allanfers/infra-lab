@@ -373,6 +373,8 @@ POST /mcp  200 OK
 
 A atribuição de cada linha é inferida pela sequência: o log mostra método e status, não o corpo. Compare com o `curl` da seção 4, que resolve tudo em **um** POST na revisão 2026. Esse é o custo da sessão.
 
+**Observado** com o Claude Code 2.1.321 (15/11/2026): no mesmo log só aparecem POSTs `200`, sem o `202` da notificação e sem o `GET /mcp`. É um indício de que ele usa a geração 2026; a confirmação é o tcpdump do passo 4.13.
+
 ### 7.3 Os menus (abas) da TUI
 
 ```bash

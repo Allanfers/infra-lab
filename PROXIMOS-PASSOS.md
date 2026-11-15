@@ -27,12 +27,14 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 - [x] **Estruturar no projeto web o plano do deploy de Arista** (02/11/2026): `docs/07-plano-implementacao-rede-arista.md`, fases em `docs/07-rede-arista/` e conceitos em `docs/fundamentos_para_estudo/equipamentos-de-rede.md`. Execução em "Pendentes do plano de implantação".
 - [x] **Servidores MCP no lab** (02/11/2026): pesquisa e plano estruturados no projeto web e trazidos ao repositório: `docs/03.5-plano-implantacao-mcp-remoto/` e `docs/fundamentos_para_estudo/mcp-remoto.md`. Execução em "Pendentes do plano de implantação".
 
+- [x] **Documentos de estudo no projeto web** (15/11/2026): `docs/fundamentos_para_estudo/` passa a entrar no conhecimento do projeto pela integração com o GitHub, para estudar pelo celular. Regras em `claude_web_project_brain/00-leia-primeiro.md` e `projeto-claude-ai.md`. Depois do merge: adicionar a pasta no claude.ai e sincronizar.
+
 ## Pendentes do plano de implantação
 
 - [ ] **Banco de dados: inventário próprio no MySQL**, em `docs/06-plano-implementacao-banco-de-dados.md` (antigos 1.9, modelagem do schema, e 3.4, inventário próprio). Hoje só existe a tabela de teste `schema/001_teste.sql`.
 
 - [ ] **MCP remoto** (`docs/03.5-plano-implantacao-mcp-remoto/`, tópico 12), uma fase por branch e PR:
-  - [ ] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`).
+  - [ ] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`). **Em andamento** (branch `feat/mcp-lab-hello`): passos 4.1 a 4.12 feitos (servidor, smoke e contrato, imagem, compose, tasks `mcp:hello:*`, `.mcp.json` aprovado no Claude Code). Faltam: registrar o teste da tool `eco` no Claude Code, 4.13 (tcpdump, sudo) e 4.14 (proteção Host/Origin). Registro na seção 9 do documento da fase; conceitos em `docs/fundamentos_para_estudo/mcp-e-fastmcp-na-pratica.md`.
   - [ ] Fase 2: testes, contrato, Trivy e publicação no GHCR (`fase-2-testes-e-ci.md`).
   - [ ] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`).
   - [ ] Fase 4: `netbox-mcp-server` somente leitura (`fase-4-netbox-mcp.md`).

@@ -1,6 +1,6 @@
 # Contexto do lab
 
-> Estado em 01/11/2026. Atualizado quando muda versão ou arquitetura.
+> Estado em 15/11/2026. Atualizado quando muda versão ou arquitetura.
 
 ## Máquina
 
@@ -25,6 +25,9 @@
 | Ferramentas e tasks | mise | 2026.10.19 |
 | Python | Python · uv | 3.14.9 · 0.13.5 |
 | Qualidade | pre-commit · tflint · gitleaks · Trivy · act | 4.7.0 · 0.65.0 · 8.30.1 · 0.76.1 · 0.2.89 |
+| Containers | Docker Engine · Compose | 29.9.2 · v5.6.1 |
+| Node (só para o MCP Inspector via `npx`) | Node | 22.23.4 |
+| Servidores MCP | FastMCP (SDK `mcp`) · MCP Inspector | 4.1.5 (2.3.0) · 2.13.0 |
 | Repositório | git + GitHub (privado) · gh | gh 2.103.2 |
 | Clientes SQL | DBeaver CE (Flatpak) · SQLTools (VS Code) | — |
 
@@ -41,6 +44,7 @@ Imagens de container fixadas por tag e digest; actions do CI fixadas por SHA; na
 | NetBox | `http://127.0.0.1:8000` |
 | Postgres do NetBox | `127.0.0.1:5432`, banco `netbox` |
 | MySQL | `127.0.0.1:3306`, banco `inventario` |
+| `lab-hello` (servidor MCP, fase 1) | `http://127.0.0.1:8100/mcp`, container com `read_only`, `cap_drop: ALL`, usuário `nobody`, limite 256 MiB |
 
 Portas publicadas só em `127.0.0.1`.
 
@@ -69,6 +73,8 @@ Toda ferramenta que precisa de segredo roda por um wrapper `.sh` chamado por uma
 | `mise run ansible:site` | Playbook `site.yml` com o inventário do NetBox (`iac/ansible/run.sh`) |
 | `mise run backup` / `backup:testar` | Backup cifrado com age / teste de restauração |
 | `mise run vm:imagem` | Baixa e verifica a imagem cloud do Ubuntu |
+| `mise run mcp:hello:up` / `down` / `logs` | Sobe / para / segue o log do servidor MCP `lab-hello` |
+| `mise run mcp:hello:smoke` / `contrato` | Fumaça e contrato do `lab-hello` (Inspector CLI) / regrava o contrato |
 
 ## Estrutura do repositório
 
@@ -78,6 +84,8 @@ infra-lab/
 ├── .sops.yaml                # regras de criptografia (chaves públicas age)
 ├── .pre-commit-config.yaml   # hooks: lint, gitleaks, secrets cifrados
 ├── .github/workflows/ci.yml  # CI: mesmos controles do pre-commit
+├── .mcp.json                 # servidores MCP do Claude Code (lab-hello)
+├── apps/mcp-servers/         # código dos servidores MCP próprios (lab-hello: server.py, Dockerfile, compose, contrato) e scripts smoke.sh/mcp-curl.sh
 ├── secrets/                  # .env/.yaml cifrados com sops
 ├── iac/
 │   ├── tofu/                 # modules/vm, envs/dev (envs/lab vazio), tofu.sh
@@ -104,3 +112,4 @@ infra-lab/
 - **Versões fixadas em tudo** (ferramentas, imagens por digest, actions por SHA), depois do incidente do Trivy em 03/2026.
 - **Token da API do NetBox sem validade**, por ser lab.
 - **Observabilidade, Kubernetes e IA** ficam para fases seguintes, cada uma com plano próprio.
+- **MCP remoto** com FastMCP, imagem por digest e contrato de tools testado; decisões M1–M7 em `docs/03.5-plano-implantacao-mcp-remoto/00-visao-geral.md`.
