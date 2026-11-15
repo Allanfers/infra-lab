@@ -44,7 +44,7 @@ Imagens de container fixadas por tag e digest; actions do CI fixadas por SHA; na
 | NetBox | `http://127.0.0.1:8000` |
 | Postgres do NetBox | `127.0.0.1:5432`, banco `netbox` |
 | MySQL | `127.0.0.1:3306`, banco `inventario` |
-| `lab-hello` (servidor MCP, fase 1) | `http://127.0.0.1:8100/mcp`, container com `read_only`, `cap_drop: ALL`, usuário `nobody`, limite 256 MiB |
+| `lab-hello` (servidor MCP, fase 1) | `http://127.0.0.1:8100/mcp`, container com `read_only`, `cap_drop: ALL`, usuário `nobody`, limite 256 MiB, proteção Host/Origin; Claude Code 2.1.325 fala a revisão 2026-07-28 |
 
 Portas publicadas só em `127.0.0.1`.
 

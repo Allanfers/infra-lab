@@ -10,6 +10,9 @@ services:
       MCP_PORT: "8000"
       FASTMCP_SHOW_SERVER_BANNER: "false"
       FASTMCP_CHECK_FOR_UPDATES: "off"
+      # Proteção contra DNS rebinding (passo 4.14): Host fora da lista → 421; Origin estranho → 403.
+      FASTMCP_HTTP_HOST_ORIGIN_PROTECTION: "true"
+      FASTMCP_HTTP_ALLOWED_HOSTS: '["127.0.0.1:8100","localhost:8100"]'
     read_only: true
     tmpfs:
       - /tmp
