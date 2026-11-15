@@ -49,6 +49,7 @@
 | `git-e-commits.md` | Regras de branch, commit e PR |
 | `mudancas-de-infra.md` | Como mudar infraestrutura com OpenTofu e Ansible (inclusive mudança proposta por IA) |
 | `segredos.md` | Operação do dia a dia com sops + age |
+| `subir-e-descer-o-lab.md` | Ligar e desligar o lab inteiro ou por partes (NetBox, MySQL, VMs, MCP `lab-hello`), ordem e diagnóstico |
 | `versoes-e-dependencias.md` | Fixar e atualizar versões; o incidente do Trivy |
 
 ## Na raiz
