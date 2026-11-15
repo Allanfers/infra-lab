@@ -2,7 +2,7 @@
 
 > Como montar um projeto em claude.ai para pesquisar e tirar dúvidas sobre os temas do lab, com o contexto do repositório.
 > A divisão de papéis: no **Claude web** você pesquisa, pergunta e rascunha; no **Claude Code** (terminal) as mudanças entram no repositório, com branch, PR e CI.
-> Base: `mapa-de-aprendizado.md`. Atualizado em 01/11/2026.
+> Base: `mapa-de-aprendizado.md`. Atualizado em 15/11/2026.
 
 ## 1. Criar o projeto
 
@@ -10,7 +10,7 @@
 2. **Nome**: `infra-lab: estudo`.
 3. **Descrição**: `Pesquisa e estudo dos temas do meu lab de infraestrutura automatizável (virtualização, containers, IaC, inventário, banco de dados, segredos, plataforma, observabilidade, Kubernetes, IA).`
 4. Em **Project instructions** (ou "Set project instructions"), cole o bloco da [seção 2](#2-instruções-do-projeto).
-5. Em **Project knowledge**, use **Add from GitHub** e selecione só a pasta `claude_web_project_brain/` do repositório (ver a [seção 3](#3-conhecimento-do-projeto-a-pasta-claude_web_project_brain)).
+5. Em **Project knowledge**, use **Add from GitHub** e selecione as pastas `claude_web_project_brain/` e `docs/fundamentos_para_estudo/` do repositório (ver a [seção 3](#3-conhecimento-do-projeto-a-pasta-claude_web_project_brain)).
 6. Em cada conversa de pesquisa, ligue a **busca na web** (e o modo **Research**, quando a pergunta pedir várias fontes).
 
 ## 2. Instruções do projeto
@@ -34,7 +34,9 @@ O contexto está no conhecimento do projeto (pasta claude_web_project_brain do r
 - contexto-do-lab.md: máquina, pilha com versões, topologia, fluxo, estrutura e decisões já tomadas. Use estas versões nas respostas.
 - mapa-de-aprendizado.md: os 12 tópicos. Diga a qual tópico a pergunta pertence e ligue ao conceito "estado desejado × estado real" quando fizer sentido.
 - estado-atual.md: onde estou agora e as decisões em aberto.
-- indice-de-documentos.md: os documentos do repositório. Se a resposta depender de um deles, peça que eu o anexe na conversa em vez de supor o conteúdo.
+- indice-de-documentos.md: os documentos do repositório.
+
+Os documentos de estudo (pasta docs/fundamentos_para_estudo do repositório) também estão no conhecimento do projeto: use-os e cite o arquivo e a seção. Para os demais documentos do índice (planos, manuais), peça que eu anexe na conversa em vez de supor o conteúdo.
 
 ## Pesquisa
 - Prefira documentação oficial e changelogs; depois RFCs, repositórios oficiais e livros. Blogs só como complemento, e diga quando a fonte é comunitária.
@@ -58,7 +60,10 @@ O contexto está no conhecimento do projeto (pasta claude_web_project_brain do r
 
 ## 3. Conhecimento do projeto: a pasta `claude_web_project_brain/`
 
-O conhecimento do projeto é **só esta pasta**, sincronizada pela integração com o GitHub. São arquivos curtos escritos para o projeto web (cerca de 15 KB, uns 5 mil tokens), e não cópias dos documentos do repositório.
+O conhecimento do projeto tem duas partes, ambas sincronizadas pela integração com o GitHub:
+
+- **Esta pasta**: arquivos curtos escritos para o projeto web (cerca de 15 KB, uns 5 mil tokens), o contexto mínimo de toda conversa.
+- **`docs/fundamentos_para_estudo/`** (desde 15/11/2026): os documentos de estudo completos, para estudar pelo celular com perguntas e quiz ancorados no que o lab construiu. Cerca de 220 KB, uns 55 mil tokens.
 
 | Arquivo | Conteúdo | Muda quando |
 |---|---|---|
@@ -68,9 +73,9 @@ O conhecimento do projeto é **só esta pasta**, sincronizada pela integração 
 | `estado-atual.md` | Em andamento, decisões em aberto, estudos pendentes | Toda sessão de trabalho |
 | `indice-de-documentos.md` | Uma linha por documento do repositório | Entra ou sai um documento |
 
-**Por que não copiar os documentos**: cópias desatualizam, e os documentos completos somariam 60 mil tokens ou mais em toda conversa. Quando um documento for necessário, anexe-o **na conversa** (pesa só nela).
+**Por que não copiar os outros documentos**: cópias desatualizam e pesam em toda conversa. Por isso entram pela integração (sincronizada, não copiada) e só os de estudo. Planos e manuais continuam fora: quando um for necessário, anexe-o **na conversa** (pesa só nela). Se o projeto ficar lento ou misturar assuntos, reduza a seleção aos documentos do tópico em estudo.
 
-**Manter atualizado**: o Claude Code atualiza a pasta no mesmo PR da mudança que a afeta (no mínimo o `estado-atual.md` ao fim de cada sessão). Depois do merge, sincronize no claude.ai.
+**Manter atualizado**: o Claude Code atualiza a pasta no mesmo PR da mudança que a afeta (no mínimo o `estado-atual.md` ao fim de cada sessão). Depois do merge, sincronize no claude.ai: a sincronização traz tanto esta pasta quanto os documentos de estudo novos ou alterados.
 
 **Nunca entram na pasta nem na conversa**
 - `secrets/` (mesmo cifrado), `iac/tofu/envs/*/terraform.tfstate*`, `iac/tofu/chaves/`.

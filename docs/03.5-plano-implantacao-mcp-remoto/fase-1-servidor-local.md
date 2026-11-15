@@ -1,6 +1,8 @@
 # Fase 1 — Servidor MCP em container no notebook
 
-> Escrever o servidor `lab-hello` com FastMCP, rodá-lo em container publicado em `127.0.0.1:8100`, testar o protocolo à mão e conectar o Claude Code. Tópicos 12 e 2. Estado em 02/11/2026.
+> Escrever o servidor `lab-hello` com FastMCP, rodá-lo em container publicado em `127.0.0.1:8100`, testar o protocolo à mão e conectar o Claude Code. Tópicos 12 e 2. Estado em 02/11/2026; execução em 09–15/11/2026 registrada na seção 9.
+
+Conceitos e tudo o que foi observado na execução: `docs/fundamentos_para_estudo/mcp-e-fastmcp-na-pratica.md`.
 
 ---
 
@@ -26,7 +28,7 @@ A fase está pronta quando:
 
 | Item | Como conferir | Saída esperada |
 |---|---|---|
-| Docker Engine e Compose v2 no notebook | `docker compose version` | `Docker Compose version v2.x` |
+| Docker Engine e Compose no notebook | `docker compose version` | `Docker Compose version v2.x` ou mais nova (no lab: v5.6.1, Engine 29.9.2) |
 | mise e uv | `mise --version` · `uv --version` | `2026.10.19` · `uv 0.13.5` |
 | `jq` | `jq --version` | qualquer 1.7+ |
 | Branch nova | `git switch -c feat/mcp-lab-hello` | — |
@@ -37,6 +39,7 @@ A fase está pronta quando:
 |---|---|
 | `apps/mcp-servers/README.md` | novo |
 | `apps/mcp-servers/scripts/smoke.sh` | novo |
+| `apps/mcp-servers/scripts/mcp-curl.sh` | novo (funções `mcp_list`/`mcp_call` para o passo 4.5; acrescentado na execução) |
 | `apps/mcp-servers/lab-hello/{pyproject.toml,uv.lock,src/server.py,Dockerfile,compose.yaml,.dockerignore}` | novos |
 | `apps/mcp-servers/lab-hello/contrato/tools.json` | novo (gerado) |
 | `.mcp.json` | novo |
@@ -205,6 +208,7 @@ Agora os experimentos, um de cada vez. A coluna "Observado" é o resultado real 
 | Sem versão | Remova `MCP-Protocol-Version` | `400`, `-32600 Bad Request: Missing session ID` | Sem o cabeçalho, o servidor trata o cliente como da geração de 2025, que exige sessão criada por `initialize`. É a compatibilidade com as duas eras funcionando. |
 | Cabeçalho divergente | `Mcp-Method: tools/call` com corpo `tools/list` | `400`, `-32020 mcp-method header does not match the request body's method` | Regra `HeaderMismatch`: cabeçalho e corpo precisam bater |
 | Sem `Mcp-Method` | Remova `Mcp-Method` | `400`, mesmo erro `-32020` | Na revisão nova o cabeçalho é obrigatório |
+| `tools/call` sem `Mcp-Name` | `tools/call` sem o cabeçalho `Mcp-Name: <tool>` | `400`, `-32020 mcp-name header does not match the request body's 'name' parameter` | Na revisão nova, `tools/call` também leva o nome da tool em cabeçalho (observado na execução de 09/11/2026) |
 | `Accept` incompleto | `Accept: application/json` | `406 Not Acceptable` | O cliente precisa aceitar JSON e SSE |
 | Versão 2025 sem handshake | `MCP-Protocol-Version: 2025-11-25`, sem `_meta` | `400`, `Missing session ID` | Na era 2025 a primeira chamada tem de ser `initialize` |
 
@@ -282,9 +286,10 @@ Comportamento observado com Inspector 2.13.0 em 02/11/2026:
 | Token errado ou ausente | 3 | `auth_required` |
 | Servidor fora do ar | 4 | `unreachable` |
 | Tool inexistente | 4 | `tool_not_found` |
+| Tool respondeu `isError: true` (ex.: argumento de tipo errado) | 5 | `tool_is_error` |
 | Contrato diferente | 1 | (do próprio script) |
 
-A documentação do Inspector associa "tool não encontrada" ao código 5; na 2.13.0 saiu 4. Não dependa do número para distinguir esses dois casos; use o `.error.code` do JSON em stderr.
+A documentação do Inspector associa "tool não encontrada" ao código 5; na 2.13.0 saiu 4, e o 5 apareceu para `tool_is_error`. Não dependa do número para distinguir esses dois casos; use o `.error.code` do JSON em stderr.
 
 Limitação conhecida: o token passado em `--header` aparece na lista de processos (`ps`) enquanto o comando roda. Aceitável no lab.
 
@@ -307,12 +312,16 @@ A segunda linha mostra a versão atual do Inspector (em 02/11/2026: `2.13.0`). F
 
 O script de fumaça foi executado com Node 22.23.4 e Inspector 2.13.0. Uma fonte comunitária cita Node 22.19 como mínimo; a combinação testada atende.
 
+Execução (10/11/2026): Node 22.23.4 é de 20/10/2026 (correção de segurança da linha LTS 22). O Inspector 2.14.0 saiu em 05/11/2026 e ficou de fora pela regra de espera mínima de 7 dias (`docs/manuais/versoes-e-dependencias.md`); fica a atualização, em commit próprio, para a fase 2.
+
+Atenção: em chamadas ad hoc (URL na linha de comando) o Inspector negocia a era `legacy` do protocolo (geração 2025, com sessão), a menos que se passe `--protocol-era modern`. O smoke, portanto, testa a geração 2025. Ver seção 7.2 de `mcp-e-fastmcp-na-pratica.md`.
+
 ### 4.8 Imagem
 
 `apps/mcp-servers/lab-hello/Dockerfile`:
 
 ```dockerfile
-FROM python:3.14-slim@sha256:<digest-python>
+FROM python:3.14.9-slim@sha256:<digest-python>
 COPY --from=ghcr.io/astral-sh/uv:0.13.5@sha256:<digest-uv> /uv /bin/uv
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -334,7 +343,7 @@ CMD ["/app/.venv/bin/python", "src/server.py"]
 
 ```
 .venv
-__pycache__
+**/__pycache__
 tests
 contrato
 ```
@@ -342,7 +351,7 @@ contrato
 Para obter os digests (o lab não usa tag solta):
 
 ```bash
-docker buildx imagetools inspect python:3.14-slim | grep -m1 Digest
+docker buildx imagetools inspect python:3.14.9-slim | grep -m1 Digest
 docker buildx imagetools inspect ghcr.io/astral-sh/uv:0.13.5 | grep -m1 Digest
 ```
 
@@ -357,7 +366,9 @@ Esperado: uma linha `Digest: sha256:...` para cada. Cole no `FROM` e no `COPY --
 | `uv sync --frozen` | Falha se o `uv.lock` estiver desatualizado, em vez de resolver de novo |
 | `USER 65534` | Usuário `nobody`: o processo não roda como root |
 
-⚠ **Verificar:** se a tag `0.13.5` existe em `ghcr.io/astral-sh/uv` (o comando acima falha se não existir).
+~~⚠ Verificar: se a tag `0.13.5` existe em `ghcr.io/astral-sh/uv`.~~ **Resolvido (10/11/2026):** existe, digest `sha256:32a7bb39…a6ff`, release de 22/10/2026. A base usa `3.14.9-slim` (e não `3.14-slim`) para casar com o `mise.toml`.
+
+O `.dockerignore` usa `**/__pycache__`: um padrão sem `**/` vale só para a raiz do contexto, e o `src/__pycache__` gerado ao rodar o passo 4.4 entraria na imagem (observado na execução).
 
 ### 4.9 Compose de desenvolvimento
 
@@ -387,7 +398,11 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 15s
+      start_interval: 1s
 ```
+
+`start_period` + `start_interval` (Docker Engine 25+): na partida o healthcheck roda a cada 1 s, em vez de esperar o primeiro `interval` de 30 s. Sem eles, o `up --wait` levava 32 s; com eles, cerca de 7 s (observado na execução).
 
 Por que `0.0.0.0` dentro e `127.0.0.1` fora: dentro do container, escutar em 127.0.0.1 tornaria o serviço inalcançável pelo mapeamento de porta, porque o Docker entrega o tráfego na interface de rede do container. Quem limita a exposição é o lado esquerdo de `ports`: só o loopback do notebook.
 
@@ -616,7 +631,29 @@ Remova a entrada `lab-hello` do `.mcp.json` se não for continuar.
 
 ---
 
-## 9. Fontes
+## 9. Registro da execução (09–15/11/2026)
+
+Caminho A, branch `feat/mcp-lab-hello`.
+
+| Critério de pronto | Situação |
+|---|---|
+| `/health` responde | ✅ |
+| Inspector CLI lista as tools e chama `eco` | ✅ |
+| `contrato/tools.json` existe e o smoke passa | ✅ (exercício `texto` → `mensagem` falhou como esperado) |
+| Claude Code mostra `lab-hello` conectado | ✅ aprovado e `Connected`; falta registrar o teste da tool `eco` |
+| Revisão do protocolo do Claude Code (4.13) | ⏳ pendente (tcpdump). Indício no log do Uvicorn: só POSTs, sem `202` nem `GET /mcp`, o que sugere a geração 2026 |
+| RAM anotada | ✅ ~79 MiB ocioso |
+| Proteção Host/Origin (4.14) | ⏳ pendente |
+
+Diferenças em relação ao texto original, já incorporadas acima:
+
+- `Mcp-Name` obrigatório em `tools/call` (4.5); exit 5 `tool_is_error` (4.6); era `legacy` por padrão no Inspector (4.7).
+- Base `python:3.14.9-slim`, `.dockerignore` com `**/__pycache__` (4.8); `start_period`/`start_interval` no healthcheck (4.9).
+- Python 3.14.9 (o levantamento tinha usado 3.13): sem ajustes.
+
+Para a fase 2: `version=` no `FastMCP(...)` (o `serverInfo.version` mostra a versão do FastMCP), build em dois estágios (o binário `uv` ocupa 41 MB na imagem), smoke também com `--protocol-era modern`, FastMCP 4.1.6 e Inspector 2.14.0. Lista completa na seção 8 de `mcp-e-fastmcp-na-pratica.md`.
+
+## 10. Fontes
 
 Consultadas em 01 e 02/11/2026.
 

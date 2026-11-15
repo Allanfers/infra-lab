@@ -1,7 +1,7 @@
 # Estado atual
 
 > Onde estou no lab. Atualizado ao fim de cada sessão de trabalho no Claude Code.
-> Última atualização: 09/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
+> Última atualização: 15/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
 
 ## Concluído
 
@@ -19,12 +19,13 @@
 - Decisão aberta: **DR6** (conexões: onde os cabos são declarados e quem cria as bridges), bloqueia a Fase 3.
 
 **MCP remoto** (plano `docs/03.5-plano-implantacao-mcp-remoto/`, conceitos em `docs/fundamentos_para_estudo/mcp-remoto.md`; tópico 12)
-- Fase 1: servidor `lab-hello` em container no notebook — não iniciada.
+- Fase 1: servidor `lab-hello` em container no notebook — **em andamento** (branch `feat/mcp-lab-hello`). Feito: FastMCP 4.1.5, tools `eco` e `hora_do_servidor`, container endurecido em `127.0.0.1:8100` (~79 MiB), smoke e contrato com o Inspector CLI 2.13.0, tasks `mcp:hello:*`, `.mcp.json` aprovado no Claude Code. Faltam: teste da tool no Claude Code, revisão do protocolo por tcpdump (4.13) e proteção Host/Origin (4.14).
 - Fase 2: testes, contrato, Trivy e publicação no GHCR — não iniciada.
 - Fase 3: VM `mcp01` e deploy por digest — não iniciada.
 - Fase 4: `netbox-mcp-server` somente leitura — não iniciada.
 - Fase 5: TLS com Caddy e gateway ToolHive (exploratória) — não iniciada.
-- Próximo: **fase 1**.
+- Próximo: terminar a **fase 1** (4.13 e 4.14) e fazer o merge do PR.
+- Achados da fase 1 para a fase 2 (seção 8 de `mcp-e-fastmcp-na-pratica.md`): `version=` no `FastMCP(...)`, build em dois estágios, smoke também com `--protocol-era modern` (o Inspector usa a geração 2025 por padrão), atualizar FastMCP para 4.1.6 e Inspector para 2.14.0.
 
 **Banco de dados** (plano `docs/06-plano-implementacao-banco-de-dados.md`)
 - Fase 0: 0.1 feito. Próximos: **0.2** estudar o modelo do NetBox no DBeaver; **0.3** listar as perguntas que o inventário precisa responder.
