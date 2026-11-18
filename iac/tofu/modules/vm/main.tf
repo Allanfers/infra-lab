@@ -3,6 +3,17 @@ locals {
     hostname       = var.name
     ssh_public_key = trimspace(var.ssh_public_key)
   })
+  meta_data = yamlencode({
+    instance-id    = var.name
+    local-hostname = var.name
+  })
+}
+
+# Impressão digital do cloud-init, guardada no state. O ISO do libvirt_cloudinit_disk vive em
+# /tmp e some quando o notebook reinicia; usá-lo como gatilho recriava as VMs a cada reboot.
+# Este hash só muda quando o conteúdo do cloud-init muda.
+resource "terraform_data" "cloudinit" {
+  input = sha256(join("\n---\n", [local.user_data, local.meta_data]))
 }
 
 # Disco da VM: qcow2 sobre a imagem base (guarda só as diferenças).
@@ -22,7 +33,7 @@ resource "libvirt_volume" "disk" {
 
   # O cloud-init só roda no primeiro boot: mudou a configuração, a VM nasce de novo.
   lifecycle {
-    replace_triggered_by = [libvirt_cloudinit_disk.seed]
+    replace_triggered_by = [terraform_data.cloudinit]
   }
 }
 
@@ -30,10 +41,7 @@ resource "libvirt_volume" "disk" {
 resource "libvirt_cloudinit_disk" "seed" {
   name      = "${var.name}-cloudinit"
   user_data = local.user_data
-  meta_data = yamlencode({
-    instance-id    = var.name
-    local-hostname = var.name
-  })
+  meta_data = local.meta_data
 }
 
 resource "libvirt_volume" "seed" {
@@ -42,6 +50,12 @@ resource "libvirt_volume" "seed" {
 
   create = {
     content = { url = libvirt_cloudinit_disk.seed.path }
+  }
+
+  # O caminho do ISO muda quando ele é regerado em /tmp; o conteúdo é vigiado pelo hash.
+  lifecycle {
+    ignore_changes       = [create]
+    replace_triggered_by = [terraform_data.cloudinit]
   }
 }
 
@@ -92,6 +106,6 @@ resource "libvirt_domain" "vm" {
   }
 
   lifecycle {
-    replace_triggered_by = [libvirt_cloudinit_disk.seed]
+    replace_triggered_by = [terraform_data.cloudinit]
   }
 }
