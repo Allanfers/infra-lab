@@ -7,6 +7,7 @@ locals {
   vms = {
     app01 = { ip = cidrhost(local.network_cidr, 11), role = "app", vcpu = 1, memory_mib = 1024, disk_gib = 10 }
     db01  = { ip = cidrhost(local.network_cidr, 12), role = "db", vcpu = 1, memory_mib = 1024, disk_gib = 10 }
+    mcp01 = { ip = cidrhost(local.network_cidr, 13), role = "mcp", vcpu = 1, memory_mib = 1024, disk_gib = 10 }
   }
 
   macs = {
