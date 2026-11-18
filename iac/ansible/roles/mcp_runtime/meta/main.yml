@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: Allan Maia
+  description: Docker Engine e servidores MCP do lab implantados por digest (docs/03.5-plano-implantacao-mcp-remoto/)
+  license: MIT
+  min_ansible_version: "2.21"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+dependencies: []

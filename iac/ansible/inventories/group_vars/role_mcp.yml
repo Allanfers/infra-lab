@@ -1,0 +1,11 @@
+---
+# Estado desejado dos servidores MCP na mcp01 (grupo role_mcp, da tag role-mcp no NetBox).
+# A linha "imagem" é a única que muda num deploy; o workflow mcp-servers abre o PR que a troca.
+mcp_runtime_servidores:
+  - nome: lab-hello
+    imagem: ghcr.io/allanfers/mcp-lab-hello@sha256:216980de721f7db4385548985869ba955c8bc76589fe3160b70199fd2c173d5b
+    porta: 8100
+    token_env: MCP_LAB_TOKEN
+
+mcp_runtime_ghcr_usuario: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_USER') }}"
+mcp_runtime_ghcr_token: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_TOKEN') }}"

@@ -1,0 +1,6 @@
+---
+- name: Docker Engine
+  ansible.builtin.import_tasks: docker.yml
+
+- name: Servidores MCP
+  ansible.builtin.import_tasks: servidores.yml

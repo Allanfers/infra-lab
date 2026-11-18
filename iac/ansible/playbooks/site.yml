@@ -4,3 +4,10 @@
   become: true
   roles:
     - base
+
+- name: Servidores MCP
+  hosts: role_mcp
+  become: true
+  roles:
+    - role: mcp_runtime
+      tags: [mcp]
