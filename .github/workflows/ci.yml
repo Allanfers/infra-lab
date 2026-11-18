@@ -6,6 +6,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:   # o job propor-deploy do mcp-servers dispara este CI no PR de digest
 
 permissions:
   contents: read

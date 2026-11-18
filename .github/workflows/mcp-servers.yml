@@ -1,6 +1,7 @@
 # CI dos servidores MCP próprios (apps/mcp-servers/). Separado do ci.yml de infraestrutura:
 # só roda quando algo em apps/mcp-servers/ muda. Plano: docs/03.5-plano-implantacao-mcp-remoto/
-# fase-2-testes-e-ci.md. Na main, publica no GHCR exatamente a imagem que passou nos testes.
+# fases 2 e 3. Na main, publica no GHCR exatamente a imagem que passou nos testes e abre o PR
+# que troca o digest no group_vars (entrega contínua: o deploy é o merge + mise run mcp:deploy).
 name: mcp-servers
 
 on:
@@ -61,6 +62,8 @@ jobs:
     permissions:
       contents: read
       packages: write   # só este job publica no GHCR
+    outputs:
+      ref: ${{ steps.publicar.outputs.ref }}   # um servidor na matriz; com vários, usar artefatos
     strategy:
       fail-fast: false
       matrix:
@@ -121,6 +124,7 @@ jobs:
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 
       - name: Publicar a imagem testada
+        id: publicar
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SERVIDOR: ${{ matrix.servidor }}
@@ -140,3 +144,50 @@ jobs:
             echo "$ref"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+  propor-deploy:
+    name: propor deploy (PR de digest)
+    needs: imagem
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write        # empurrar o branch deploy/...
+      pull-requests: write   # abrir o PR
+      actions: write         # disparar o ci.yml no branch (workflow_dispatch)
+    env:
+      REF: ${{ needs.imagem.outputs.ref }}
+      ARQUIVO: iac/ansible/inventories/group_vars/role_mcp.yml
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true   # este job precisa do token para o git push
+
+      - name: Abrir PR trocando o digest
+        run: |
+          imagem="${REF%@*}"   # ghcr.io/allanfers/mcp-lab-hello
+          sed -i -E "s#${imagem}@sha256:[0-9a-f]{64}#${REF}#" "$ARQUIVO"
+          if git diff --quiet; then
+            echo "O group_vars já aponta para $REF" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curto="${GITHUB_SHA::12}"
+          ramo="deploy/lab-hello-${curto}"
+          git switch -c "$ramo"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -am "deploy(mcp): lab-hello ${curto}"
+          git push origin "$ramo"
+          url="$(gh pr create --base main --head "$ramo" \
+            --title "deploy(mcp): lab-hello ${curto}" \
+            --body "Imagem testada e publicada pelo workflow mcp-servers a partir de ${GITHUB_SHA}:
+
+          \`${REF}\`
+
+          Depois do merge: \`mise run mcp:deploy:check\` (o que mudaria) e \`mise run mcp:deploy\`.
+          Rollback: \`git revert\` deste commit + \`mise run mcp:deploy\`.")"
+          # PR aberto com o GITHUB_TOKEN não dispara outros workflows; workflow_dispatch dispara.
+          gh workflow run ci.yml --ref "$ramo"
+          echo "PR de deploy: $url" | tee -a "$GITHUB_STEP_SUMMARY"
