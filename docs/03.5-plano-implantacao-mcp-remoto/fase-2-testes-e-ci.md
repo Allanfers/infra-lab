@@ -445,7 +445,35 @@ Se um passo falhar, o container `mcp-smoke` pode ficar no ar; `docker rm -f mcp-
 
 ---
 
-## 9. Fontes
+## 9. Registro da execução (17/11/2026)
+
+Caminho A, branch `feat/mcp-ci`, PR #25.
+
+| Critério de pronto | Situação |
+|---|---|
+| `uv run pytest -q` passa (3 testes) | ✅ e um teste quebrado de propósito (`texto.upper()`) falha com diff legível |
+| PR em `apps/mcp-servers/` dispara `mcp-servers` e fica verde | ✅ PR #25: `testes` 27 s, `imagem` 1 min 10 s; login e publicação pulados no PR |
+| PR que não toca `apps/mcp-servers/` não dispara o workflow | ✅ conferido no PR de documentação que fecha a fase |
+| Quebra proposital do contrato falha no CI | ⏳ passo operacional (exercício do 4.7, para observar a esteira) |
+| Imagem `sha-<12>` no GHCR, privada, digest no resumo | ✅ após o merge (ver resumo da execução na `main`) |
+| Job `testar` roda com `act` | ✅ 49 s, `Job succeeded` |
+
+Diferenças em relação ao texto original:
+
+- **Trivy reprovou a imagem da fase 1** (8 HIGH com correção, todos da base): `apt` e `zlib1g` do Debian; `urllib3`, `msgpack` e `setuptools` vendorizados dentro do pip da base. Correção, sem `.trivyignore`: base `python:3.14.10-slim` (corrige o `apt`), `zlib1g` fixada na versão do `trixie-security` (remover quando a base trouxer), pip/ensurepip removidos da imagem final (o servidor usa o `.venv` do uv). Resultado: 0 achados.
+- **Build em dois estágios** (item trazido da fase 1): o uv fica só no estágio de build; imagem de 329 para 265 MB; RAM ociosa ~87 MiB.
+- **Python 3.14.10 no `mise.toml`** para casar com a base. Recriar os venvs (`rm -rf .venv && uv sync --frozen`) e reinstalar o pre-commit (`mise uninstall pipx:pre-commit@4.7.0 && mise install pipx:pre-commit`); sem isso o pre-commit falha com `virtualenv python version did not match`.
+- **`jdx/mise-action` (mesmo SHA do `ci.yml`) em vez de `setup-uv`, `setup-node` e instalação manual do Trivy**: as versões vêm do `mise.toml`; `install_args` limita às ferramentas de cada job.
+- **Login no GHCR pela CLI do Docker** (`docker login --password-stdin`, token por `env`) em vez de `docker/login-action`: uma action de terceiro a menos.
+- **`cancel-in-progress` só em PR**: na `main` uma publicação nunca é interrompida.
+- **Container de teste com a proteção Host/Origin** ligada, igual ao `compose.yaml`.
+- **4.5 resolvido**: repositório privado no plano Free não tem proteção de branch, logo não há check obrigatório; filtro `paths` mantido.
+- **`act`**: `.actrc` na raiz fixa `catthehacker/ubuntu:act-24.04-20260815` por digest (a `20261111` ainda não tinha 7 dias). Sem ele o act pede a imagem de forma interativa e falha sem TTY.
+- **Task `mcp:hello:ci`** com `shell = "bash -c"` (o padrão do mise é `sh`, sem `pipefail`) e `trap` que remove o container de teste mesmo em falha; a proteção Host/Origin usa a porta 8109.
+
+Ainda da lista da fase 1, deixados como mudanças para observar a esteira (passos operacionais): `version=` no `FastMCP(...)`, smoke também com `--protocol-era modern`, FastMCP 4.1.6 e Inspector 2.14.0.
+
+## 10. Fontes
 
 Consultadas em 01 e 02/11/2026.
 

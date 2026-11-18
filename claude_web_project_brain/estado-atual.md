@@ -1,7 +1,7 @@
 # Estado atual
 
 > Onde estou no lab. Atualizado ao fim de cada sessão de trabalho no Claude Code.
-> Última atualização: 15/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
+> Última atualização: 17/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
 
 ## Concluído
 
@@ -20,13 +20,12 @@
 
 **MCP remoto** (plano `docs/03.5-plano-implantacao-mcp-remoto/`, conceitos em `docs/fundamentos_para_estudo/mcp-remoto.md`; tópico 12)
 - Fase 1: servidor `lab-hello` em container no notebook — **concluída** em 15/11/2026: FastMCP 4.1.5, tools `eco` e `hora_do_servidor`, container endurecido em `127.0.0.1:8100` (~79 MiB), proteção Host/Origin, smoke e contrato com o Inspector CLI 2.13.0, tasks `mcp:hello:*`, Claude Code conectado e chamando a `eco`. O Claude Code 2.1.325 usa a revisão 2026-07-28, sem sessão.
-- Fase 2: testes, contrato, Trivy e publicação no GHCR — não iniciada.
+- Fase 2: testes, contrato, Trivy e publicação no GHCR — **concluída** em 17/11/2026 (PR #25): testes unitários em memória, workflow `mcp-servers` (testes → build → Trivy → fumaça/contrato → publicação na `main` da mesma imagem testada), imagem em dois estágios com 0 achados HIGH/CRITICAL (265 MB), Python 3.14.10, `act` configurado, tasks `mcp:hello:test` e `mcp:hello:ci`.
 - Fase 3: VM `mcp01` e deploy por digest — não iniciada.
 - Fase 4: `netbox-mcp-server` somente leitura — não iniciada.
 - Fase 5: TLS com Caddy e gateway ToolHive (exploratória) — não iniciada.
-- Próximo: **fase 2** (testes unitários, CI do código MCP, Trivy de imagem, publicação no GHCR).
-- Passos operacionais pendentes (manuais, em `PROXIMOS-PASSOS.md`): adicionar `docs/fundamentos_para_estudo/` a este projeto e atualizar as instruções; tcpdump e TUI opcionais.
-- Achados da fase 1 para a fase 2 (seção 8 de `mcp-e-fastmcp-na-pratica.md`): `version=` no `FastMCP(...)`, build em dois estágios, smoke também com `--protocol-era modern` (o Inspector usa a geração 2025 por padrão), atualizar FastMCP para 4.1.6 e Inspector para 2.14.0.
+- Próximo: **fase 3** (VM `mcp01` e deploy por digest: o CD da esteira).
+- Passos operacionais pendentes (manuais, em `PROXIMOS-PASSOS.md`): adicionar `docs/fundamentos_para_estudo/` a este projeto e atualizar as instruções; conferir o pacote no GHCR; observar a esteira com mudanças reais (quebra de contrato, `version=`, FastMCP 4.1.6, Inspector 2.14.0); tcpdump e TUI opcionais.
 
 **Banco de dados** (plano `docs/06-plano-implementacao-banco-de-dados.md`)
 - Fase 0: 0.1 feito. Próximos: **0.2** estudar o modelo do NetBox no DBeaver; **0.3** listar as perguntas que o inventário precisa responder.

@@ -23,7 +23,7 @@
 | Banco próprio | MySQL em Docker Compose | 8.4.13 |
 | Segredos | sops + age | 3.13.3 · 1.3.2 |
 | Ferramentas e tasks | mise | 2026.10.19 |
-| Python | Python · uv | 3.14.9 · 0.13.5 |
+| Python | Python · uv | 3.14.10 · 0.13.5 |
 | Qualidade | pre-commit · tflint · gitleaks · Trivy · act | 4.7.0 · 0.65.0 · 8.30.1 · 0.76.1 · 0.2.89 |
 | Containers | Docker Engine · Compose | 29.9.2 · v5.6.1 |
 | Node (só para o MCP Inspector via `npx`) | Node | 22.23.4 |
@@ -75,6 +75,7 @@ Toda ferramenta que precisa de segredo roda por um wrapper `.sh` chamado por uma
 | `mise run vm:imagem` | Baixa e verifica a imagem cloud do Ubuntu |
 | `mise run mcp:hello:up` / `down` / `logs` | Sobe / para / segue o log do servidor MCP `lab-hello` |
 | `mise run mcp:hello:smoke` / `contrato` | Fumaça e contrato do `lab-hello` (Inspector CLI) / regrava o contrato |
+| `mise run mcp:hello:test` / `ci` | Lint e testes unitários / reproduz o workflow `mcp-servers` inteiro (build, Trivy, fumaça, contrato) |
 
 ## Estrutura do repositório
 
@@ -84,6 +85,8 @@ infra-lab/
 ├── .sops.yaml                # regras de criptografia (chaves públicas age)
 ├── .pre-commit-config.yaml   # hooks: lint, gitleaks, secrets cifrados
 ├── .github/workflows/ci.yml  # CI: mesmos controles do pre-commit
+├── .github/workflows/mcp-servers.yml  # CI dos servidores MCP; na main publica a imagem no GHCR (ghcr.io/allanfers/mcp-*)
+├── .actrc                    # imagem do runner do act (testar workflows localmente)
 ├── .mcp.json                 # servidores MCP do Claude Code (lab-hello)
 ├── apps/mcp-servers/         # código dos servidores MCP próprios (lab-hello: server.py, Dockerfile, compose, contrato) e scripts smoke.sh/mcp-curl.sh
 ├── secrets/                  # .env/.yaml cifrados com sops

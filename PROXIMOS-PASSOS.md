@@ -35,7 +35,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 
 - [ ] **MCP remoto** (`docs/03.5-plano-implantacao-mcp-remoto/`, tópico 12), uma fase por branch e PR:
   - [x] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`), concluída em 15/11/2026 (PR #24). Registro na seção 9 do documento da fase; conceitos e achados em `docs/fundamentos_para_estudo/mcp-e-fastmcp-na-pratica.md`.
-  - [ ] Fase 2: testes, contrato, Trivy e publicação no GHCR (`fase-2-testes-e-ci.md`).
+  - [x] Fase 2: testes, contrato, Trivy e publicação no GHCR (`fase-2-testes-e-ci.md`), concluída em 17/11/2026 (PR #25). Registro na seção 9 do documento da fase.
   - [ ] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`).
   - [ ] Fase 4: `netbox-mcp-server` somente leitura (`fase-4-netbox-mcp.md`).
   - [ ] Fase 5: TLS com Caddy e gateway ToolHive, exploratória (`fase-5-tls-e-gateway.md`).
@@ -44,6 +44,8 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
     - [ ] (Opcional) Confirmar a revisão do protocolo por tcpdump, como no passo 4.13: `sudo tcpdump -A -s 0 -i lo 'tcp port 8100'`. Já confirmada por proxy de log: 2026-07-28, sem sessão.
     - [ ] (Opcional) Explorar o `lab-hello` na TUI do Inspector com os exercícios da seção 7.3 de `mcp-e-fastmcp-na-pratica.md`.
     - [ ] (Opcional) Testar a `eco` no Claude Code interativo (`/mcp` e pedido em linguagem natural). Já testada em modo não interativo (`claude -p`).
+    - [ ] No GitHub, *perfil → Packages → mcp-lab-hello*: conferir que o pacote está ligado ao `infra-lab` e é privado (fase 2, 4.3).
+    - [ ] Observar a esteira com mudanças reais, uma por PR (fase 2): exercício de quebra do contrato do 4.7 (`texto` → `mensagem`); `version=` no `FastMCP(...)`; FastMCP 4.1.6; Inspector 2.14.0; smoke também com `--protocol-era modern`.
 
 - [ ] **Rede Arista** (`docs/07-rede-arista/`, plano em `docs/07-plano-implementacao-rede-arista.md`), uma fase por branch e PR:
   - [ ] Fase 0: containerlab, imagem cEOS e medições (`fase-0-preparacao.md`).
