@@ -447,15 +447,17 @@ Se um passo falhar, o container `mcp-smoke` pode ficar no ar; `docker rm -f mcp-
 
 ## 9. Registro da execução (17/11/2026)
 
-Caminho A, branch `feat/mcp-ci`, PR #25.
+Caminho A, branch `feat/mcp-ci`, PR #25; digest registrado no PR #26.
+
+**Fase 2 concluída em 17/11/2026.** Referência para a fase 3: `ghcr.io/allanfers/mcp-lab-hello@sha256:216980de721f7db4385548985869ba955c8bc76589fe3160b70199fd2c173d5b`.
 
 | Critério de pronto | Situação |
 |---|---|
 | `uv run pytest -q` passa (3 testes) | ✅ e um teste quebrado de propósito (`texto.upper()`) falha com diff legível |
 | PR em `apps/mcp-servers/` dispara `mcp-servers` e fica verde | ✅ PR #25: `testes` 27 s, `imagem` 1 min 10 s; login e publicação pulados no PR |
-| PR que não toca `apps/mcp-servers/` não dispara o workflow | ✅ conferido no PR de documentação que fecha a fase |
+| PR que não toca `apps/mcp-servers/` não dispara o workflow | ✅ PR #26 (só documentação): rodou apenas o `CI / validar` |
 | Quebra proposital do contrato falha no CI | ⏳ passo operacional (exercício do 4.7, para observar a esteira) |
-| Imagem `sha-<12>` no GHCR, privada, digest no resumo | ✅ após o merge (ver resumo da execução na `main`) |
+| Imagem `sha-<12>` no GHCR, privada, digest no resumo | ✅ execução 44210311920 na `main`: `ghcr.io/allanfers/mcp-lab-hello:sha-a32e3ce1d9d0` → `ghcr.io/allanfers/mcp-lab-hello@sha256:216980de721f7db4385548985869ba955c8bc76589fe3160b70199fd2c173d5b`; pull anônimo recusado (`unauthorized`), logo privado |
 | Job `testar` roda com `act` | ✅ 49 s, `Job succeeded` |
 
 Diferenças em relação ao texto original:
