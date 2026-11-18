@@ -49,6 +49,16 @@ repos:
         language: system
         files: ^iac/ansible/
         pass_filenames: false
+      # Servidores MCP: lint e formatação (ruff fixado pelo uv.lock de cada app)
+      - id: ruff-mcp-servers
+        name: ruff (apps/mcp-servers)
+        entry: >-
+          bash -c 'cd apps/mcp-servers/lab-hello
+          && mise exec -- uv run --frozen ruff check .
+          && mise exec -- uv run --frozen ruff format --check .'
+        language: system
+        files: ^apps/mcp-servers/.*\.py$
+        pass_filenames: false
       # Complementa a exceção !secrets/** do .gitignore: só entra lá o que o sops cifrou
       - id: sops-cifrado
         name: secrets/ cifrado com sops
