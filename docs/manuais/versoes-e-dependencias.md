@@ -24,7 +24,8 @@
 | Hooks | `.pre-commit-config.yaml` (campo `rev`) |
 | Actions | `.github/workflows/*.yml` |
 | Dependências Python de apps | `pyproject.toml` + `uv.lock` de cada app (ex.: `apps/mcp-servers/lab-hello/`) |
-| Pacotes npm rodados por `npx` (MCP Inspector) | variável `INSPECTOR_VERSION` nas tasks `mcp:*` do `mise.toml` |
+| Pacotes npm rodados por `npx` (MCP Inspector) | variável `INSPECTOR_VERSION` nas tasks `mcp:*` do `mise.toml` e no `env` do workflow `mcp-servers.yml` |
+| Imagem do runner do `act` | `.actrc` (tag datada + digest) |
 
 ## Rotina mensal (15 minutos)
 - [ ] Verificar atualizações (Renovate/Dependabot podem abrir PRs automaticamente; configurar depois)
