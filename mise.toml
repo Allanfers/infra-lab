@@ -99,6 +99,43 @@ description = "Fumaça e contrato do lab-hello local"
 env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "eco", SMOKE_ARGS = '{"texto":"fumaca"}' }
 run = "apps/mcp-servers/scripts/smoke.sh http://127.0.0.1:8100/mcp apps/mcp-servers/lab-hello/contrato/tools.json"
 
+[tasks."mcp:hello:test"]
+description = "Lint e testes unitários do lab-hello (= job 'testar' do workflow mcp-servers)"
+dir = "apps/mcp-servers/lab-hello"
+run = [
+  "uv run --frozen ruff check .",
+  "uv run --frozen ruff format --check .",
+  "uv run --frozen pytest -q",
+]
+
+[tasks."mcp:hello:ci"]
+description = "Reproduz localmente o workflow mcp-servers: testes, build, Trivy, fumaça e contrato"
+depends = ["mcp:hello:test"]
+shell = "bash -c"
+env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "eco", SMOKE_ARGS = '{"texto":"fumaca"}' }
+# Porta 8109: não conflita com o lab-hello de desenvolvimento (8100). O trap remove o
+# container de teste mesmo quando um passo falha.
+run = '''
+set -euo pipefail
+trap 'docker rm -f mcp-smoke >/dev/null 2>&1 || true' EXIT
+docker build -t mcp-lab-hello:ci apps/mcp-servers/lab-hello
+trivy image --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed mcp-lab-hello:ci
+docker rm -f mcp-smoke >/dev/null 2>&1 || true
+docker run -d --name mcp-smoke -p 127.0.0.1:8109:8000 \
+  -e FASTMCP_SHOW_SERVER_BANNER=false -e FASTMCP_CHECK_FOR_UPDATES=off \
+  -e FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true \
+  -e 'FASTMCP_HTTP_ALLOWED_HOSTS=["127.0.0.1:8109"]' \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+  --memory 256m mcp-lab-hello:ci
+ok=0
+for _ in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:8109/health; then ok=1; echo; break; fi
+  sleep 1
+done
+[ "$ok" = 1 ] || { docker logs mcp-smoke; exit 1; }
+apps/mcp-servers/scripts/smoke.sh http://127.0.0.1:8109/mcp apps/mcp-servers/lab-hello/contrato/tools.json
+'''
+
 [tasks."mcp:hello:contrato"]
 description = "Regrava o contrato do lab-hello a partir do servidor local"
 env = { INSPECTOR_VERSION = "2.13.0", GRAVAR_CONTRATO = "1" }
