@@ -1,0 +1,11 @@
+---
+# Onde ficam o compose.yaml e o .env de cada servidor na VM.
+mcp_runtime_raiz: /opt/mcp
+
+# Estado desejado: um item por servidor (nome, imagem por digest, porta, variável do token).
+# Definido no group_vars do grupo role_mcp; vazio aqui de propósito.
+mcp_runtime_servidores: []
+
+# Credencial só de leitura do GHCR (vem do secrets/mcp.env pelo run-mcp.sh).
+mcp_runtime_ghcr_usuario: ""
+mcp_runtime_ghcr_token: ""
