@@ -1,0 +1,142 @@
+# CI dos servidores MCP próprios (apps/mcp-servers/). Separado do ci.yml de infraestrutura:
+# só roda quando algo em apps/mcp-servers/ muda. Plano: docs/03.5-plano-implantacao-mcp-remoto/
+# fase-2-testes-e-ci.md. Na main, publica no GHCR exatamente a imagem que passou nos testes.
+name: mcp-servers
+
+on:
+  pull_request:
+    paths:
+      - "apps/mcp-servers/**"
+      - ".github/workflows/mcp-servers.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/mcp-servers/**"
+      - ".github/workflows/mcp-servers.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-servers-${{ github.ref }}
+  # Em PR, um push novo cancela o anterior; na main, nunca interrompe uma publicação
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  INSPECTOR_VERSION: "2.13.0"   # mesma das tasks mcp:* do mise.toml
+
+jobs:
+  testar:
+    name: testes (${{ matrix.servidor }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        servidor: [lab-hello]
+    defaults:
+      run:
+        working-directory: apps/mcp-servers/${{ matrix.servidor }}
+    steps:
+      # Actions fixadas pelo SHA do commit (docs/manuais/versoes-e-dependencias.md)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Python e uv do mise.toml (mesmas versões do notebook)
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+        with:
+          install_args: python uv
+
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen pytest -q
+
+  imagem:
+    name: imagem (${{ matrix.servidor }})
+    needs: testar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write   # só este job publica no GHCR
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - servidor: lab-hello
+            smoke_tool: eco
+            smoke_args: '{"texto":"fumaca"}'
+    env:
+      DIR: apps/mcp-servers/${{ matrix.servidor }}
+      IMAGEM: ghcr.io/allanfers/mcp-${{ matrix.servidor }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Trivy e Node do mise.toml (mesmas versões do notebook)
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+        with:
+          install_args: trivy node
+
+      - name: Construir a imagem (sem publicar)
+        run: docker build -t "$IMAGEM:ci" "$DIR"
+
+      - name: Varredura de vulnerabilidades
+        run: trivy image --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed "$IMAGEM:ci"
+
+      - name: Subir o container de teste (mesmas restrições do compose.yaml)
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8100:8000 \
+            -e FASTMCP_SHOW_SERVER_BANNER=false -e FASTMCP_CHECK_FOR_UPDATES=off \
+            -e FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true \
+            -e 'FASTMCP_HTTP_ALLOWED_HOSTS=["127.0.0.1:8100"]' \
+            --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            --memory 256m \
+            "$IMAGEM:ci"
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8100/health && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Fumaça e contrato
+        env:
+          SMOKE_TOOL: ${{ matrix.smoke_tool }}
+          SMOKE_ARGS: ${{ matrix.smoke_args }}
+        run: apps/mcp-servers/scripts/smoke.sh http://127.0.0.1:8100/mcp "$DIR/contrato/tools.json"
+
+      - name: Logs do container
+        if: failure()
+        run: docker logs smoke
+
+      # Login pela própria CLI do Docker: uma action de terceiro a menos para fixar e auditar
+      - name: Login no GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      - name: Publicar a imagem testada
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SERVIDOR: ${{ matrix.servidor }}
+        run: |
+          tag="sha-${GITHUB_SHA::12}"
+          docker tag "$IMAGEM:ci" "$IMAGEM:$tag"
+          docker push "$IMAGEM:$tag"
+          ref="$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGEM:$tag")"
+          {
+            echo "### $SERVIDOR"
+            echo ""
+            echo "Tag: \`$IMAGEM:$tag\`"
+            echo ""
+            echo "Referência para o group_vars (fase 3):"
+            echo ""
+            echo '```'
+            echo "$ref"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
