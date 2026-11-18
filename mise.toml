@@ -140,3 +140,21 @@ apps/mcp-servers/scripts/smoke.sh http://127.0.0.1:8109/mcp apps/mcp-servers/lab
 description = "Regrava o contrato do lab-hello a partir do servidor local"
 env = { INSPECTOR_VERSION = "2.13.0", GRAVAR_CONTRATO = "1" }
 run = "apps/mcp-servers/scripts/smoke.sh http://127.0.0.1:8100/mcp apps/mcp-servers/lab-hello/contrato/tools.json"
+
+# Fase 3 (CD): implantação na mcp01 a partir do group_vars (estado desejado = digest no git).
+[tasks."mcp:deploy"]
+description = "Implanta os servidores MCP na mcp01 a partir do group_vars (role mcp_runtime)"
+run = "iac/ansible/run-mcp.sh ansible-playbook playbooks/site.yml --tags mcp"
+
+[tasks."mcp:deploy:check"]
+description = "Mostra o que mudaria na mcp01 (estado desejado × real), sem aplicar"
+run = "iac/ansible/run-mcp.sh ansible-playbook playbooks/site.yml --tags mcp --check"
+
+[tasks."mcp:mcp01:smoke"]
+description = "Fumaça e contrato do lab-hello na mcp01, com token"
+env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "eco", SMOKE_ARGS = '{"texto":"fumaca"}' }
+run = "sops exec-env secrets/mcp.env 'MCP_AUTH_TOKEN=$MCP_LAB_TOKEN apps/mcp-servers/scripts/smoke.sh http://10.10.10.13:8100/mcp apps/mcp-servers/lab-hello/contrato/tools.json'"
+
+[tasks."mcp:claude"]
+description = "Inicia o Claude Code com o token do lab-hello-mcp01 no ambiente (só ele: sem a credencial do GHCR)"
+run = "sops exec-env secrets/mcp.env 'env -u GHCR_PULL_USER -u GHCR_PULL_TOKEN claude'"

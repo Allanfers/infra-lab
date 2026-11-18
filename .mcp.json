@@ -3,6 +3,13 @@
     "lab-hello": {
       "type": "http",
       "url": "${MCP_LAB_HELLO_URL:-http://127.0.0.1:8100/mcp}"
+    },
+    "lab-hello-mcp01": {
+      "type": "http",
+      "url": "http://10.10.10.13:8100/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MCP_LAB_TOKEN:-sem-token-inicie-com-mise-run-mcp-claude}"
+      }
     }
   }
 }
