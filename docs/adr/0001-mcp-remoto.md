@@ -1,0 +1,27 @@
+# ADR 0001: servidores MCP implantados numa VM própria, a partir do GHCR, por entrega contínua
+
+- **Data:** 20/11/2026
+- **Status:** aceita
+- **Plano:** `docs/03.5-plano-implantacao-mcp-remoto/` (decisões M2, M3 e M6 do `00-visao-geral.md`)
+
+## Contexto
+
+- O lab roda num notebook de 16 GiB que já hospeda NetBox, MySQL e duas VMs: cada GiB conta.
+- Os servidores MCP próprios precisam de um lugar "de produção" separado do notebook, para exercitar o ciclo OpenTofu → NetBox → Ansible e o deploy de um artefato testado.
+- O repositório é privado; as imagens não devem ser públicas.
+- Os runners do GitHub Actions não alcançam o notebook nem a rede `lab-dev` (privada, NAT do libvirt).
+
+## Decisões
+
+1. **M2: VM própria, `mcp01`** (1 vCPU, 1 GiB, `10.10.10.13`, tag `role-mcp`), em vez de usar a `app01`. Mantém as funções separadas e o inventário por função; custa 1 GiB de RAM.
+2. **M3: GHCR privado**, com a imagem referenciada **por digest** no `group_vars` e uma credencial **só de leitura** (`read:packages`) na VM, separada do `GITHUB_TOKEN` que publica.
+3. **M6: entrega contínua, não implantação contínua.** O CI testa, publica e **abre o PR** que troca o digest; um humano faz o merge e roda `mise run mcp:deploy` no notebook. Alternativas descartadas: runner self-hosted no notebook (teria acesso à chave age e ao libvirt) e agente de pull automático (adiado; é o que o tópico 11, com ArgoCD, vai exercitar).
+
+## Consequências
+
+- Todo deploy é um commit revisado; rollback é `git revert` + `mise run mcp:deploy`, reaproveitando uma imagem já testada.
+- Drift é visível: `mise run mcp:deploy:check` compara o git com a VM. A correção é sob comando, não em loop.
+- A credencial do GHCR fica na VM em `/root/.docker/config.json`, **codificada em base64, não cifrada**. Mitigação: só leitura de pacotes e com validade. Em empresa: *credential helper* ou identidade da máquina.
+- O `ufw` **não** filtra portas publicadas pelo Docker (o tráfego é desviado na tabela `nat`). O limite de acesso à `10.10.10.13:8100` é a rede `lab-dev` e o token. Em empresa: cadeia `DOCKER-USER` ou firewall de rede.
+- O PR de deploy é aberto pelo `GITHUB_TOKEN`: o repositório precisa permitir que o Actions crie PRs, e o CI desse PR é disparado por `workflow_dispatch`.
+- Acrescentar uma VM recria a rede `lab-dev` (limitação do provider libvirt 0.9.9).

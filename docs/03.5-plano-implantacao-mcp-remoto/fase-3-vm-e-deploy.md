@@ -666,7 +666,37 @@ merge em apps/ ──▶ CI publica ──▶ CI abre PR de digest ──▶ voc
 
 ---
 
-## 9. Fontes
+## 9. Registro da execução (17–20/11/2026)
+
+Caminho A com o job de PR de deploy do 5.2 (entrega contínua, decisão M6). Branch `feat/mcp-deploy`, PR #28; correção prévia do módulo de VM no PR #27.
+
+| Critério de pronto | Situação |
+|---|---|
+| `mcp01` no libvirt e no NetBox com `role-mcp`, em grupo próprio | ✅ grupo **`role_mcp`** |
+| `mise run mcp:deploy` sobe o `lab-hello` na `10.10.10.13:8100`; 2ª execução `changed=0` | ✅ 1ª: `changed=4`; 2ª: `changed=0` |
+| Fumaça com token passa; sem token sai com 3 | ✅ duas linhas `OK`; sem token `saída=3` e `auth_required`; token errado → 401 |
+| Claude Code usa o `lab-hello-mcp01` pelo wrapper | ✅ `hora_do_servidor` devolveu a hora da VM (`claude -p` via `sops exec-env`) |
+| Atualização por digest, rollback por `git revert`, drift no `--check` | ✅ drift: `docker compose down` na VM → `--check` `changed=1` em "Servidor no ar" → deploy corrige. Atualização e rollback: passo operacional (primeiro ciclo completo da esteira) |
+| ADR de M2, M3 e M6 | ✅ `docs/adr/0001-mcp-remoto.md` |
+
+**Fase 3 concluída em 20/11/2026.** RAM: `lab-hello` ~85 MiB na VM; `mcp01` com ~480 MiB livres de 961 MiB.
+
+Diferenças em relação ao texto original:
+
+- **O plan da `mcp01` destruía `app01` e `db01`.** Causa anterior à fase: o ISO do `libvirt_cloudinit_disk` fica em `/tmp`, some no reboot do notebook, e o `replace_triggered_by` apontado para ele recriava disco e domínio de todas as VMs. Corrigido no PR #27 (gatilho num `terraform_data` com o hash do cloud-init; migração em dois passos, porque um gatilho que aponta para um recurso sendo criado também dispara). Simulação de reboot: 0 destroy.
+- **Acrescentar uma VM recria a rede `lab-dev`**: o provider libvirt 0.9.9 não muda a lista de reservas de DHCP no lugar (`ips` força substituição). Aplicado com as VMs desligadas.
+- **`-exclude` e `-target`**: o `apply` usou `-exclude` nos domínios de `app01`/`db01` (para não ligá-los pelo `running = true`); isso também excluiu os registros da `mcp01` no NetBox, que dependem do módulo inteiro. Um segundo `apply -target` completou, e ligou as VMs.
+- **Variáveis da role com prefixo `mcp_runtime_`** (`ansible-lint` perfil *production*); fatos por `ansible_facts[...]`; grupo `role_mcp` em `inventories/group_vars/role_mcp.yml`.
+- **`run-mcp.sh`** segue a interface real do `run.sh` (recebe o comando inteiro) e monta o comando com `printf '%q'`: sem a limitação de argumentos com espaço.
+- **`community.docker` 5.4.0** (a mais nova com mais de 7 dias). Docker na VM: Engine 29.10.0, Compose v5.8.0, pelo repositório oficial, sem versão fixada (como os pacotes da role `base`).
+- **`--check` do primeiro deploy**: o diretório do compose ainda não existe; a role pula o `docker_compose_v2` nesse caso. **`get_url` no `--check`** sempre diz `changed`; a chave do Docker só é baixada se não existir, para o `--check` mostrar só drift real.
+- **`/opt/mcp/<servidor>` é `0750` do root**: o usuário `ubuntu` não lê o `.env` sem `sudo` (o exercício de drift precisa de `sudo docker compose --project-directory ...`).
+- **`mise run mcp:claude`** entrega ao Claude Code só o `MCP_LAB_TOKEN` (`env -u GHCR_PULL_USER -u GHCR_PULL_TOKEN`). No `.mcp.json`, `${MCP_LAB_TOKEN:-sem-token-...}` deixa claro o 401 quando o Claude Code é iniciado sem o wrapper.
+- **Segredo gerado direto no arquivo cifrado** (`openssl rand | sops --encrypt --filename-override`): o token do `lab-hello` nunca aparece em claro. O usuário acrescentou a credencial do GHCR com `sops edit` (token *classic* só com `read:packages`).
+- **PR de deploy (5.2)**: o `ci.yml` ganhou `workflow_dispatch`, e o job `propor-deploy` dispara o CI no branch do PR (eventos do `GITHUB_TOKEN` não disparam workflows, `workflow_dispatch` é a exceção). Exige *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests* (feito pelo usuário).
+- **`lab.sh`**: `mcp01` entrou na lista padrão de VMs de `lab:up`/`lab:down`/`lab:status`.
+
+## 10. Fontes
 
 Consultadas em 01 e 02/11/2026.
 

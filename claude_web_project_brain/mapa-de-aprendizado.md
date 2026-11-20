@@ -20,7 +20,7 @@
 
 Frentes novas:
 - **Equipamentos de rede (Arista)**: em implantação (`docs/07-rede-arista/`, fases 0 a 3; plano em `docs/07-plano-implementacao-rede-arista.md`). Ligado aos tópicos 2, 5 e 4 (container ou VM, modelagem no NetBox, configuração por automação).
-- **MCP remoto**: plano no repositório (`docs/03.5-plano-implantacao-mcp-remoto/`), fases 1 e 2 concluídas (servidor `lab-hello` em container no notebook, conectado ao Claude Code; CI com testes, Trivy, contrato e publicação no GHCR), fases 3 a 5 não iniciadas. Primeiro passo do tópico 12 (IA dando acesso controlado a inventário e telemetria).
+- **MCP remoto**: plano no repositório (`docs/03.5-plano-implantacao-mcp-remoto/`), fases 1 a 3 concluídas (servidor `lab-hello` no notebook; CI com testes, Trivy, contrato e publicação no GHCR; VM `mcp01` com deploy por digest e PR de deploy aberto pelo CI), fases 4 e 5 não iniciadas. Primeiro passo do tópico 12 (IA dando acesso controlado a inventário e telemetria).
 
 ## O conceito que atravessa tudo: estado desejado × estado real
 
