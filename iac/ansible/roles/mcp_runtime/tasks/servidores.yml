@@ -43,17 +43,28 @@
   loop_control:
     label: "{{ item.nome }}"
 
+# No --check do primeiro deploy o diretório ainda não existe (o check não cria nada):
+# o compose é pulado e o diretório acima já aparece como "changed".
+- name: Projeto do compose já existe na VM?
+  ansible.builtin.stat:
+    path: "{{ mcp_runtime_raiz }}/{{ item.nome }}/compose.yaml"
+  register: mcp_runtime_projetos
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+
 - name: Servidor no ar (docker compose up -d --wait)
   community.docker.docker_compose_v2:
-    project_src: "{{ mcp_runtime_raiz }}/{{ item.nome }}"
+    project_src: "{{ mcp_runtime_raiz }}/{{ item.item.nome }}"
     state: present
     pull: missing
     wait: true
     wait_timeout: 60
     remove_orphans: true
-  loop: "{{ mcp_runtime_servidores }}"
+  loop: "{{ mcp_runtime_projetos.results }}"
   loop_control:
-    label: "{{ item.nome }}"
+    label: "{{ item.item.nome }}"
+  when: item.stat.exists or not ansible_check_mode
 
 - name: Health check pela interface da rede do lab
   ansible.builtin.uri:
