@@ -8,6 +8,13 @@
     group: root
     mode: "0755"
 
+# O get_url no --check sempre responde "changed" (não baixa para comparar), o que poluiria a
+# leitura de drift. A chave só é baixada se ainda não existir.
+- name: Chave do repositório do Docker já existe?
+  ansible.builtin.stat:
+    path: /etc/apt/keyrings/docker.asc
+  register: mcp_runtime_chave_docker
+
 - name: Chave do repositório do Docker
   ansible.builtin.get_url:
     url: https://download.docker.com/linux/ubuntu/gpg
@@ -15,6 +22,7 @@
     owner: root
     group: root
     mode: "0644"
+  when: not mcp_runtime_chave_docker.stat.exists
 
 - name: Repositório do Docker
   ansible.builtin.apt_repository:
