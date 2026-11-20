@@ -3,7 +3,7 @@
 # A linha "imagem" é a única que muda num deploy; o workflow mcp-servers abre o PR que a troca.
 mcp_runtime_servidores:
   - nome: lab-hello
-    imagem: ghcr.io/allanfers/mcp-lab-hello@sha256:216980de721f7db4385548985869ba955c8bc76589fe3160b70199fd2c173d5b
+    imagem: ghcr.io/allanfers/mcp-lab-hello@sha256:14cd24df721d33104a17f1b328c99796fc566912353dc70f8e98ec4b7498b2ca
     porta: 8100
     token_env: MCP_LAB_TOKEN
 
