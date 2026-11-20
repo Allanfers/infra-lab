@@ -45,7 +45,9 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
     - [ ] (Opcional) Explorar o `lab-hello` na TUI do Inspector com os exercícios da seção 7.3 de `mcp-e-fastmcp-na-pratica.md`.
     - [ ] (Opcional) Testar a `eco` no Claude Code interativo (`/mcp` e pedido em linguagem natural). Já testada em modo não interativo (`claude -p`).
     - [ ] No GitHub, *perfil → Packages → mcp-lab-hello*: conferir que o pacote está ligado ao `infra-lab` e é privado (fase 2, 4.3).
-    - [ ] **Primeiro ciclo completo da esteira** (fase 3, 4.12): mudança pequena no `lab-hello` → PR → merge → o CI publica e abre o PR de deploy → merge → `mise run mcp:deploy:check` e `mise run mcp:deploy`; depois o rollback por `git revert` do PR de deploy.
+    - [x] Primeiro PR de deploy aberto pelo CI (#29), com merge e `mise run mcp:deploy` feitos pelo usuário (20/11/2026).
+    - [ ] **Próxima sessão**: responder as perguntas em aberto de `docs/fundamentos_para_estudo/ci-cd-no-lab.md` (partes 2a e 2b) e fazer a mudança de verdade: `"versao"` no `/health` → PR → merge → PR de deploy → deploy.
+    - [ ] Treinar o rollback: `git revert` do commit do PR #29 (num branch, com PR) → merge → `mise run mcp:deploy` → a `mcp01` volta para `216980de…`.
     - [ ] Validade do token do GHCR (`GHCR_PULL_TOKEN` em `secrets/mcp.env`): renovar antes de expirar com `sops edit secrets/mcp.env` e `mise run mcp:deploy`.
     - [ ] Observar a esteira com mudanças reais, uma por PR (fase 2): exercício de quebra do contrato do 4.7 (`texto` → `mensagem`); `version=` no `FastMCP(...)`; FastMCP 4.1.6; Inspector 2.14.0; smoke também com `--protocol-era modern`.
 

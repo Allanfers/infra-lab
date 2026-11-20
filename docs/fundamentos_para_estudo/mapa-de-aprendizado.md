@@ -157,7 +157,7 @@ O fio que liga todos está no fim: [Estado desejado × estado real](#o-conceito-
 - Evals: injetar falhas controladas e medir a qualidade do diagnóstico.
 
 **Onde está no lab**: primeiro passo em andamento, o MCP remoto (`docs/03.5-plano-implantacao-mcp-remoto/`): servidores MCP em container e na VM `mcp01`, com testes, CI/CD e acesso somente leitura ao NetBox.
-**Para estudar**: `docs/03-fase-ia.md` · `mcp-remoto.md` · `mcp-e-fastmcp-na-pratica.md`.
+**Para estudar**: `docs/03-fase-ia.md` · `mcp-remoto.md` · `mcp-e-fastmcp-na-pratica.md` · `ci-cd-no-lab.md`.
 
 ---
 
