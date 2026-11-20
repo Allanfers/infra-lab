@@ -2,11 +2,11 @@
 # Sobe, para ou mostra o estado do lab inteiro: NetBox, MySQL e as VMs do libvirt.
 # Ordem de subida: NetBox (fonte do inventário do tofu e do Ansible) → MySQL → VMs; a descida é o inverso.
 # Não roda tofu apply nem Ansible: só liga o que já existe. Os dados ficam nos volumes e discos.
-# Uso: scripts/lab.sh up | down | status       VMs: LAB_VMS="app01 db01" (padrão)
+# Uso: scripts/lab.sh up | down | status       VMs: LAB_VMS="app01 db01 mcp01" (padrão)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-vms=${LAB_VMS:-app01 db01}
+vms=${LAB_VMS:-app01 db01 mcp01}
 estado() { virsh domstate "$1" 2>/dev/null || echo "inexistente"; }
 
 up() {
