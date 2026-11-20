@@ -52,7 +52,7 @@ Convenção de incerteza: trechos marcados com **⚠ Verificar** são pontos que
 
 O que já foi executado de verdade no levantamento (02/11/2026, fora do lab): o servidor `lab-hello` com FastMCP 4.1.4 e 4.1.5, os testes unitários da fase 2, o lint com ruff 0.17.3, o script de fumaça com Inspector 2.13.0 e Node 22.23.4, os experimentos de protocolo, de proteção de Host/Origin e de token. Esses resultados aparecem nos documentos como "Observado". Não foram executados: Docker (build e Compose), OpenTofu, Ansible, NetBox, Caddy e ToolHive.
 
-Execução no lab: a fase 1 foi executada em 09–15/11/2026, incluindo Docker build e Compose, e a fase 2 em 17/11/2026, incluindo o CI no GitHub e a publicação no GHCR (registro na seção 9 de cada documento de fase).
+Execução no lab: a fase 1 foi executada em 09–15/11/2026, incluindo Docker build e Compose, a fase 2 em 17/11/2026, incluindo o CI no GitHub e a publicação no GHCR, e a fase 3 em 20/11/2026, com a VM `mcp01`, o deploy por Ansible e o PR de deploy aberto pelo CI (registro na seção 9 de cada documento de fase; decisões em `docs/adr/0001-mcp-remoto.md`).
 
 ---
 
@@ -140,7 +140,7 @@ A RAM é a restrição do lab. Valores de container **não foram medidos**; meç
 
 | Item | Estimativa | Medido |
 |---|---|---|
-| `lab-hello` (container Python) | limite configurado em 256 MiB | ~79 MiB ocioso (10/11/2026, `docker stats`) |
+| `lab-hello` (container Python) | limite configurado em 256 MiB | ~79 MiB ocioso (10/11/2026, `docker stats`); ~85 MiB na `mcp01` (20/11/2026), com a VM em ~480 MiB livres de 961 MiB |
 | VM `mcp01` | 1 GiB alocado | — |
 | `netbox-mcp` | limite configurado em 256 MiB | — |
 | ToolHive (`thv` + proxy) | desconhecido | — |

@@ -5,7 +5,7 @@
 ## Máquina
 
 - Notebook Linux Mint 22.3 (base Ubuntu 24.04), 8 vCPUs, 15 GB de RAM, ~76 GB livres, sem GPU dedicada.
-- **A RAM é a principal restrição.** Toda escolha nova precisa caber junto com o que já roda (NetBox, MySQL e duas VMs).
+- **A RAM é a principal restrição.** Toda escolha nova precisa caber junto com o que já roda (NetBox, MySQL e três VMs).
 - O lab não sobe sozinho depois de um reboot; tudo fica desligado quando não estou estudando.
 
 ## Pilha e versões
@@ -40,6 +40,7 @@ Imagens de container fixadas por tag e digest; actions do CI fixadas por SHA; na
 | Rede libvirt `lab-dev` | `10.10.10.0/24`, NAT, gateway `10.10.10.1`, DHCP dinâmico `.100–.199` |
 | `app01` | `10.10.10.11`, 1 vCPU, 1 GiB, 10 GiB de disco, função `app` |
 | `db01` | `10.10.10.12`, 1 vCPU, 1 GiB, 10 GiB de disco, função `db` |
+| `mcp01` | `10.10.10.13`, 1 vCPU, 1 GiB, 10 GiB de disco, função `mcp` (grupo `role_mcp`); Docker + `lab-hello` em `10.10.10.13:8100` com token |
 | MAC das VMs | derivado do IP (`10.10.10.11` → `52:54:00:0a:0a:0b`), com reserva de DHCP |
 | NetBox | `http://127.0.0.1:8000` |
 | Postgres do NetBox | `127.0.0.1:5432`, banco `netbox` |
@@ -75,6 +76,8 @@ Toda ferramenta que precisa de segredo roda por um wrapper `.sh` chamado por uma
 | `mise run vm:imagem` | Baixa e verifica a imagem cloud do Ubuntu |
 | `mise run mcp:hello:up` / `down` / `logs` | Sobe / para / segue o log do servidor MCP `lab-hello` |
 | `mise run mcp:hello:smoke` / `contrato` | Fumaça e contrato do `lab-hello` (Inspector CLI) / regrava o contrato |
+| `mise run mcp:deploy:check` / `mcp:deploy` | Compara o `group_vars` (digest) com a `mcp01` / implanta |
+| `mise run mcp:mcp01:smoke` / `mcp:claude` | Fumaça e contrato na `mcp01` com token / Claude Code com o token do `lab-hello-mcp01` |
 | `mise run mcp:hello:test` / `ci` | Lint e testes unitários / reproduz o workflow `mcp-servers` inteiro (build, Trivy, fumaça, contrato) |
 
 ## Estrutura do repositório
@@ -87,7 +90,7 @@ infra-lab/
 ├── .github/workflows/ci.yml  # CI: mesmos controles do pre-commit
 ├── .github/workflows/mcp-servers.yml  # CI dos servidores MCP; na main publica a imagem no GHCR (ghcr.io/allanfers/mcp-*)
 ├── .actrc                    # imagem do runner do act (testar workflows localmente)
-├── .mcp.json                 # servidores MCP do Claude Code (lab-hello)
+├── .mcp.json                 # servidores MCP do Claude Code (lab-hello local e lab-hello-mcp01)
 ├── apps/mcp-servers/         # código dos servidores MCP próprios (lab-hello: server.py, Dockerfile, compose, contrato) e scripts smoke.sh/mcp-curl.sh
 ├── secrets/                  # .env/.yaml cifrados com sops
 ├── iac/
@@ -115,4 +118,4 @@ infra-lab/
 - **Versões fixadas em tudo** (ferramentas, imagens por digest, actions por SHA), depois do incidente do Trivy em 03/2026.
 - **Token da API do NetBox sem validade**, por ser lab.
 - **Observabilidade, Kubernetes e IA** ficam para fases seguintes, cada uma com plano próprio.
-- **MCP remoto** com FastMCP, imagem por digest e contrato de tools testado; decisões M1–M7 em `docs/03.5-plano-implantacao-mcp-remoto/00-visao-geral.md`.
+- **MCP remoto** com FastMCP, imagem por digest e contrato de tools testado; decisões M1–M7 em `docs/03.5-plano-implantacao-mcp-remoto/00-visao-geral.md`. CD por **entrega contínua** (o CI abre o PR de digest; merge e `mise run mcp:deploy` humanos): `docs/adr/0001-mcp-remoto.md`.

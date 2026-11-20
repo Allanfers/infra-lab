@@ -36,7 +36,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 - [ ] **MCP remoto** (`docs/03.5-plano-implantacao-mcp-remoto/`, tópico 12), uma fase por branch e PR:
   - [x] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`), concluída em 15/11/2026 (PR #24). Registro na seção 9 do documento da fase; conceitos e achados em `docs/fundamentos_para_estudo/mcp-e-fastmcp-na-pratica.md`.
   - [x] Fase 2: testes, contrato, Trivy e publicação no GHCR (`fase-2-testes-e-ci.md`), concluída em 17/11/2026 (PR #25). Registro na seção 9 do documento da fase.
-  - [ ] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`).
+  - [x] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`), concluída em 20/11/2026 (PRs #27 e #28). Registro na seção 9; ADR `docs/adr/0001-mcp-remoto.md`.
   - [ ] Fase 4: `netbox-mcp-server` somente leitura (`fase-4-netbox-mcp.md`).
   - [ ] Fase 5: TLS com Caddy e gateway ToolHive, exploratória (`fase-5-tls-e-gateway.md`).
   - **Passos operacionais** (manuais, fora das fases; retomar quando quiser):
@@ -45,6 +45,8 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
     - [ ] (Opcional) Explorar o `lab-hello` na TUI do Inspector com os exercícios da seção 7.3 de `mcp-e-fastmcp-na-pratica.md`.
     - [ ] (Opcional) Testar a `eco` no Claude Code interativo (`/mcp` e pedido em linguagem natural). Já testada em modo não interativo (`claude -p`).
     - [ ] No GitHub, *perfil → Packages → mcp-lab-hello*: conferir que o pacote está ligado ao `infra-lab` e é privado (fase 2, 4.3).
+    - [ ] **Primeiro ciclo completo da esteira** (fase 3, 4.12): mudança pequena no `lab-hello` → PR → merge → o CI publica e abre o PR de deploy → merge → `mise run mcp:deploy:check` e `mise run mcp:deploy`; depois o rollback por `git revert` do PR de deploy.
+    - [ ] Validade do token do GHCR (`GHCR_PULL_TOKEN` em `secrets/mcp.env`): renovar antes de expirar com `sops edit secrets/mcp.env` e `mise run mcp:deploy`.
     - [ ] Observar a esteira com mudanças reais, uma por PR (fase 2): exercício de quebra do contrato do 4.7 (`texto` → `mensagem`); `version=` no `FastMCP(...)`; FastMCP 4.1.6; Inspector 2.14.0; smoke também com `--protocol-era modern`.
 
 - [ ] **Rede Arista** (`docs/07-rede-arista/`, plano em `docs/07-plano-implementacao-rede-arista.md`), uma fase por branch e PR:
