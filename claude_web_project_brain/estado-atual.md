@@ -1,7 +1,7 @@
 # Estado atual
 
 > Onde estou no lab. Atualizado ao fim de cada sessão de trabalho no Claude Code.
-> Última atualização: 20/11/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
+> Última atualização: 20/11/2026 (fim da sessão). Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
 
 ## Concluído
 
@@ -24,7 +24,8 @@
 - Fase 3: VM `mcp01` e deploy por digest — **concluída** em 20/11/2026 (PRs #27 e #28): `mcp01` (`10.10.10.13`, grupo `role_mcp`), role `mcp_runtime` (Docker + `lab-hello` por digest, token em `secrets/mcp.env`), tasks `mcp:deploy`, `mcp:deploy:check`, `mcp:mcp01:smoke`, `mcp:claude`; idempotência, testes com/sem token, drift e Claude Code conferidos. **Entrega contínua**: após publicar na `main`, o CI abre o PR que troca o digest; o merge e o `mise run mcp:deploy` são humanos (ADR 0001). Corrigido junto: reboot do notebook não recria mais as VMs (ISO do cloud-init em `/tmp`).
 - Fase 4: `netbox-mcp-server` somente leitura — não iniciada.
 - Fase 5: TLS com Caddy e gateway ToolHive (exploratória) — não iniciada.
-- Próximo: **primeiro ciclo completo da esteira** (mudança no `lab-hello` até a `mcp01`, com rollback), depois a fase 4 (`netbox-mcp-server`).
+- Primeiro ciclo da esteira feito em 20/11/2026: o CI publicou a imagem e abriu o PR de deploy #29; o usuário fez o merge e o `mise run mcp:deploy` (git = VM, smoke OK).
+- Próximo: **retomar `docs/fundamentos_para_estudo/ci-cd-no-lab.md`** (perguntas em aberto das partes 2a e 2b), fazer uma mudança de verdade no `lab-hello` (`"versao"` no `/health`) e observar a esteira inteira; treinar o rollback; depois a fase 4 (`netbox-mcp-server`).
 - Passos operacionais pendentes (manuais, em `PROXIMOS-PASSOS.md`): adicionar `docs/fundamentos_para_estudo/` a este projeto e atualizar as instruções; conferir o pacote no GHCR; observar a esteira com mudanças reais (quebra de contrato, `version=`, FastMCP 4.1.6, Inspector 2.14.0); tcpdump e TUI opcionais.
 
 **Banco de dados** (plano `docs/06-plano-implementacao-banco-de-dados.md`)

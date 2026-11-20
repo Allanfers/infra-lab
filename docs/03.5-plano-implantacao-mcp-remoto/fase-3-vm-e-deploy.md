@@ -679,7 +679,7 @@ Caminho A com o job de PR de deploy do 5.2 (entrega contínua, decisão M6). Bra
 | Atualização por digest, rollback por `git revert`, drift no `--check` | ✅ drift: `docker compose down` na VM → `--check` `changed=1` em "Servidor no ar" → deploy corrige. Atualização e rollback: passo operacional (primeiro ciclo completo da esteira) |
 | ADR de M2, M3 e M6 | ✅ `docs/adr/0001-mcp-remoto.md` |
 
-**Fase 3 concluída em 20/11/2026.** RAM: `lab-hello` ~85 MiB na VM; `mcp01` com ~480 MiB livres de 961 MiB.
+**Fase 3 concluída em 20/11/2026.** Primeiro ciclo da esteira no mesmo dia: o merge do #28 publicou `sha256:14cd24df…`, o `propor-deploy` abriu o PR #29 (CI do PR por `workflow_dispatch`: verde; o evento `pull_request` do bot fica como `action_required` e pode ser ignorado), o usuário fez o merge e o `mise run mcp:deploy`; depois, `--check` com `changed=0` e smoke OK. O merge do #29 rodou só o `CI`. RAM: `lab-hello` ~85 MiB na VM; `mcp01` com ~480 MiB livres de 961 MiB.
 
 Diferenças em relação ao texto original:
 
