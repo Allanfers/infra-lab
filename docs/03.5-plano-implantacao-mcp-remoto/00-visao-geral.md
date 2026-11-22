@@ -1,6 +1,6 @@
 # Plano de implantação: MCP remoto no lab
 
-> Visão geral das cinco fases para rodar servidores MCP remotos no lab, testá-los e entregá-los por CI/CD com código e infraestrutura separados. Conceitos em `docs/fundamentos_para_estudo/mcp-remoto.md`. Estado em 02/11/2026.
+> Visão geral das cinco fases para rodar servidores MCP remotos no lab, testá-los e entregá-los por CI/CD com código e infraestrutura separados. Conceitos em `docs/fundamentos_para_estudo/mcp/mcp-remoto.md`. Estado em 02/11/2026.
 
 ---
 
@@ -174,4 +174,4 @@ No mesmo PR que fecha a fase, atualizar:
 
 ## 9. Fontes
 
-As fontes de cada passo estão no documento da fase. Fontes gerais: ver seção 12 de `docs/fundamentos_para_estudo/mcp-remoto.md`.
+As fontes de cada passo estão no documento da fase. Fontes gerais: ver seção 12 de `docs/fundamentos_para_estudo/mcp/mcp-remoto.md`.

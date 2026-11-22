@@ -116,7 +116,7 @@ O fio que liga todos está no fim: [Estado desejado × estado real](#o-conceito-
 - Documentação: planos passo a passo, registro de execução, manuais e ADRs.
 
 **Onde está no lab**: `mise.toml`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `scripts/`, `docs/`.
-**Para estudar**: `mise-e-wrappers.md` · `git.md` · `docs/01-fundamentos.md` §7 e §9 · `docs/manuais/`.
+**Para estudar**: `mise-e-wrappers.md` · `git.md` · `ci-cd/ci-pre-commit-e-pipeline.md` · `ci-cd/cd-imagens-e-entrega.md` · `ci-cd/testes-de-software.md` · `docs/01-fundamentos.md` §7 e §9 · `docs/manuais/`.
 
 ## 9. Observabilidade
 
@@ -157,7 +157,7 @@ O fio que liga todos está no fim: [Estado desejado × estado real](#o-conceito-
 - Evals: injetar falhas controladas e medir a qualidade do diagnóstico.
 
 **Onde está no lab**: primeiro passo em andamento, o MCP remoto (`docs/03.5-plano-implantacao-mcp-remoto/`): servidores MCP em container e na VM `mcp01`, com testes, CI/CD e acesso somente leitura ao NetBox.
-**Para estudar**: `docs/03-fase-ia.md` · `mcp-remoto.md` · `mcp-e-fastmcp-na-pratica.md` · `ci-cd-no-lab.md`.
+**Para estudar**: `docs/03-fase-ia.md` · `mcp/mcp-remoto.md` · `mcp/mcp-e-fastmcp-na-pratica.md` · `ci-cd/ci-cd-no-lab.md`.
 
 ---
 
