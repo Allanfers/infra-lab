@@ -77,6 +77,8 @@ O conhecimento do projeto tem duas partes, ambas sincronizadas pela integração
 
 **Manter atualizado**: o Claude Code atualiza a pasta no mesmo PR da mudança que a afeta (no mínimo o `estado-atual.md` ao fim de cada sessão). Depois do merge, sincronize no claude.ai: a sincronização traz tanto esta pasta quanto os documentos de estudo novos ou alterados.
 
+**Subpastas**: `docs/fundamentos_para_estudo/` pode ter subpastas por assunto (hoje `ci-cd/` e `mcp/`). Verificado em 22/11/2026: a sincronização do GitHub no claude.ai traz os arquivos das subpastas junto com a pasta já adicionada, sem precisar adicioná-las uma a uma.
+
 **Nunca entram na pasta nem na conversa**
 - `secrets/` (mesmo cifrado), `iac/tofu/envs/*/terraform.tfstate*`, `iac/tofu/chaves/`.
 - `~/workspace/senhas-lab`, `~/.config/sops/age/keys.txt`, arquivos `.env` decifrados, prints com senhas.
