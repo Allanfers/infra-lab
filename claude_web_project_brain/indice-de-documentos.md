@@ -10,7 +10,7 @@
 | `01-fundamentos.md` | Conceitos da fase inicial: plano de controle × alvos, inventário, containers × VMs × Kubernetes, virtualização, pastas, terminal, mise e Dev Containers, IaC, CI e segurança | 1–5, 7, 8 |
 | `02-fase-avancada.md` | Kubernetes e GitOps: reconciliação, arquitetura, objetos, distribuições locais, kubectl/Helm/k9s, ArgoCD | 10, 11 |
 | `03-fase-ia.md` | IA: LLM, local × API, Ollama, Claude, tool use, MCP, LiteLLM, Langfuse, evals, segurança | 12 |
-| `03.5-plano-implantacao-mcp-remoto/` | Plano do MCP remoto em cinco fases (visão geral + um documento por fase): servidor local, testes e CI, VM `mcp01` e deploy por digest, NetBox somente leitura, TLS e gateway. A fase 1 tem registro de execução (seção 9) | 12, 2, 3–5, 7, 8 |
+| `03.5-plano-implantacao-mcp-remoto/` | Plano do MCP remoto em fases (visão geral + um documento por fase): servidor local, testes e CI, VM `mcp01` e deploy por digest, NetBox somente leitura (oficial, na `mcp01`), servidor customizado do NetBox (fase 4b), TLS e gateway. A fase 1 tem registro de execução (seção 9) | 12, 2, 3–5, 7, 8 |
 | `04-plano-implantacao.md` | Plano executado do setup inicial (fases 0 a 3), com registro de execução e problemas | 1–8 |
 | `05-duvidas.md` | Dúvidas respondidas: git, segredos, Docker com `mise run`, VMs e cloud-init | 1, 2, 7, 8 |
 | `06-plano-implementacao-banco-de-dados.md` | Plano do inventário próprio no MySQL: decisões D1–D8, fases 0 a 3 | 6 |
