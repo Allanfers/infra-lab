@@ -2,7 +2,7 @@
 
 > Escrever o servidor `lab-hello` com FastMCP, rodá-lo em container publicado em `127.0.0.1:8100`, testar o protocolo à mão e conectar o Claude Code. Tópicos 12 e 2. Estado em 02/11/2026; execução em 09–15/11/2026 registrada na seção 9.
 
-Conceitos e tudo o que foi observado na execução: `docs/fundamentos_para_estudo/mcp-e-fastmcp-na-pratica.md`.
+Conceitos e tudo o que foi observado na execução: `docs/fundamentos_para_estudo/mcp/mcp-e-fastmcp-na-pratica.md`.
 
 ---
 

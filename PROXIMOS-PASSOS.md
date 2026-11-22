@@ -25,7 +25,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 - [x] **Finalizar o contexto do projeto web** (01/11/2026): cinco arquivos em `claude_web_project_brain/` e instruções enxugadas em `projeto-claude-ai.md`. Sincronizado no claude.ai.
 - [x] **Entender no projeto web a melhor forma de inserir equipamentos de rede Arista no lab** (01/11/2026): pesquisa concluída no projeto web.
 - [x] **Estruturar no projeto web o plano do deploy de Arista** (02/11/2026): `docs/07-plano-implementacao-rede-arista.md`, fases em `docs/07-rede-arista/` e conceitos em `docs/fundamentos_para_estudo/equipamentos-de-rede.md`. Execução em "Pendentes do plano de implantação".
-- [x] **Servidores MCP no lab** (02/11/2026): pesquisa e plano estruturados no projeto web e trazidos ao repositório: `docs/03.5-plano-implantacao-mcp-remoto/` e `docs/fundamentos_para_estudo/mcp-remoto.md`. Execução em "Pendentes do plano de implantação".
+- [x] **Servidores MCP no lab** (02/11/2026): pesquisa e plano estruturados no projeto web e trazidos ao repositório: `docs/03.5-plano-implantacao-mcp-remoto/` e `docs/fundamentos_para_estudo/mcp/mcp-remoto.md`. Execução em "Pendentes do plano de implantação".
 
 - [x] **Documentos de estudo no projeto web** (15/11/2026): `docs/fundamentos_para_estudo/` passa a entrar no conhecimento do projeto pela integração com o GitHub, para estudar pelo celular. Regras em `claude_web_project_brain/00-leia-primeiro.md` e `projeto-claude-ai.md`. Depois do merge: adicionar a pasta no claude.ai e sincronizar.
 
@@ -34,7 +34,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 - [ ] **Banco de dados: inventário próprio no MySQL**, em `docs/06-plano-implementacao-banco-de-dados.md` (antigos 1.9, modelagem do schema, e 3.4, inventário próprio). Hoje só existe a tabela de teste `schema/001_teste.sql`.
 
 - [ ] **MCP remoto** (`docs/03.5-plano-implantacao-mcp-remoto/`, tópico 12), uma fase por branch e PR:
-  - [x] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`), concluída em 15/11/2026 (PR #24). Registro na seção 9 do documento da fase; conceitos e achados em `docs/fundamentos_para_estudo/mcp-e-fastmcp-na-pratica.md`.
+  - [x] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`), concluída em 15/11/2026 (PR #24). Registro na seção 9 do documento da fase; conceitos e achados em `docs/fundamentos_para_estudo/mcp/mcp-e-fastmcp-na-pratica.md`.
   - [x] Fase 2: testes, contrato, Trivy e publicação no GHCR (`fase-2-testes-e-ci.md`), concluída em 17/11/2026 (PR #25). Registro na seção 9 do documento da fase.
   - [x] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`), concluída em 20/11/2026 (PRs #27 e #28). Registro na seção 9; ADR `docs/adr/0001-mcp-remoto.md`.
   - [ ] Fase 4: `netbox-mcp-server` somente leitura (`fase-4-netbox-mcp.md`).
@@ -46,10 +46,12 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
     - [ ] (Opcional) Testar a `eco` no Claude Code interativo (`/mcp` e pedido em linguagem natural). Já testada em modo não interativo (`claude -p`).
     - [ ] No GitHub, *perfil → Packages → mcp-lab-hello*: conferir que o pacote está ligado ao `infra-lab` e é privado (fase 2, 4.3).
     - [x] Primeiro PR de deploy aberto pelo CI (#29), com merge e `mise run mcp:deploy` feitos pelo usuário (20/11/2026).
-    - [ ] **Próxima sessão**: responder as perguntas em aberto de `docs/fundamentos_para_estudo/ci-cd-no-lab.md` (partes 2a e 2b) e fazer a mudança de verdade: `"versao"` no `/health` → PR → merge → PR de deploy → deploy.
+    - [ ] **Próxima sessão**: responder as perguntas em aberto de `docs/fundamentos_para_estudo/ci-cd/ci-cd-no-lab.md` (partes 2a e 2b) e fazer a mudança de verdade: `"versao"` no `/health` → PR → merge → PR de deploy → deploy.
     - [ ] Treinar o rollback: `git revert` do commit do PR #29 (num branch, com PR) → merge → `mise run mcp:deploy` → a `mcp01` volta para `216980de…`.
     - [ ] Validade do token do GHCR (`GHCR_PULL_TOKEN` em `secrets/mcp.env`): renovar antes de expirar com `sops edit secrets/mcp.env` e `mise run mcp:deploy`.
     - [ ] Observar a esteira com mudanças reais, uma por PR (fase 2): exercício de quebra do contrato do 4.7 (`texto` → `mensagem`); `version=` no `FastMCP(...)`; FastMCP 4.1.6; Inspector 2.14.0; smoke também com `--protocol-era modern`.
+
+- [ ] **Estudar testes de software** (para depois): perguntas em aberto e plano em `docs/fundamentos_para_estudo/ci-cd/testes-de-software.md`; aplicar primeiro ao inventário próprio (`docs/06-plano-implementacao-banco-de-dados.md`).
 
 - [ ] **Rede Arista** (`docs/07-rede-arista/`, plano em `docs/07-plano-implementacao-rede-arista.md`), uma fase por branch e PR:
   - [ ] Fase 0: containerlab, imagem cEOS e medições (`fase-0-preparacao.md`).

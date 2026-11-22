@@ -27,9 +27,12 @@
 | `manual-banco-de-dados.md` | DBeaver e SQLTools: instalação, conexões, dicas, consultas ao NetBox | 6 |
 | `netbox-capacidades-e-modelagem.md` | Capacidades do NetBox, caso de uso de rede e VMware, análise do modelo de dados (198 tabelas) | 5, 6 |
 | `duvidas-do-setup.md` | Dúvidas do roteiro de ferramentas e onde cada uma foi respondida | 1–12 |
-| `mcp-remoto.md` | MCP remoto: transportes, Streamable HTTP, segurança, testes em camadas, CI/CD com código e infra separados | 12, 2, 3–5, 7, 8 |
-| `mcp-e-fastmcp-na-pratica.md` | MCP na prática (fase 1): anatomia de tool no FastMCP, protocolo observado com curl, container endurecido, smoke e contrato, MCP Inspector (CLI, TUI e abas), casos de uso, achados | 12, 2, 8 |
-| `ci-cd-no-lab.md` | CI/CD no lab: peças (OpenTofu × Ansible × NetBox), entrega × implantação contínua, artefato, digest × tag, GitOps e rollback, o primeiro ciclo completo, o que dispara cada esteira; perguntas de confirmação | 8, 3, 4, 12 |
+| `mcp/mcp-remoto.md` | MCP remoto: transportes, Streamable HTTP, segurança, testes em camadas, CI/CD com código e infra separados | 12, 2, 3–5, 7, 8 |
+| `mcp/mcp-e-fastmcp-na-pratica.md` | MCP na prática (fase 1): anatomia de tool no FastMCP, protocolo observado com curl, container endurecido, smoke e contrato, MCP Inspector (CLI, TUI e abas), casos de uso, achados | 12, 2, 8 |
+| `ci-cd/ci-cd-no-lab.md` | CI/CD no lab: peças (OpenTofu × Ansible × NetBox), entrega × implantação contínua, artefato, digest × tag, GitOps e rollback, o primeiro ciclo completo, o que dispara cada esteira; perguntas de confirmação | 8, 3, 4, 12 |
+| `ci-cd/ci-pre-commit-e-pipeline.md` | CI: hook do git × hook do pre-commit, o que roda em cada camada, `ci.yml` e `mcp-servers.yml`, o que é barreira de verdade no lab | 8 |
+| `ci-cd/cd-imagens-e-entrega.md` | CD: relação CI × CD, imagem, container, tag e digest, do digest declarado ao container rodando | 8, 2, 11 |
+| `ci-cd/testes-de-software.md` | Estudo futuro: o que é um teste, pytest, unitário × integração, dublês, camadas de teste do lab | 8 |
 | `equipamentos-de-rede.md` | Equipamentos de rede no lab: Arista cEOS, containerlab e a rede virtual do Linux | 2, 4, 5 |
 | `projeto-claude-ai.md` | Como este projeto web foi montado e as instruções dele | — |
 
