@@ -22,13 +22,14 @@ Ao final do plano, o lab terá:
 | 1 | `fase-1-servidor-local.md` | `lab-hello` em container no notebook; Claude Code usando as tools | 12, 2 | — |
 | 2 | `fase-2-testes-e-ci.md` | pytest, contrato, fumaça, Trivy e publicação no GHCR | 8, 12 | 1 |
 | 3 | `fase-3-vm-e-deploy.md` | VM `mcp01`, role Ansible, deploy por digest, token | 3, 4, 5, 7 | 2 |
-| 4 | `fase-4-netbox-mcp.md` | Servidor de terceiro somente leitura sobre o NetBox | 5, 7, 12 | 1 (3 é recomendável, não obrigatória) |
+| 4 | `fase-4-netbox-mcp.md` | Servidor de terceiro somente leitura sobre o NetBox, **na `mcp01`** (revisão de 22/11/2026) | 5, 7, 12 | 3 |
+| 4b | `fase-4b-netbox-customizado.md` | Servidor próprio sanitizado (`netbox-inventario`) ao lado do oficial, para comparação | 5, 7, 8, 12 | 4 |
 | 5 | `fase-5-tls-e-gateway.md` | TLS com Caddy na `mcp01`; ToolHive no notebook | plataforma | 3 |
 
 ```
-fase 1 ──▶ fase 2 ──▶ fase 3 ──▶ fase 5
-   │
-   └──────────────▶ fase 4
+fase 1 ──▶ fase 2 ──▶ fase 3 ──▶ fase 4 ──▶ fase 4b
+                          │
+                          └──────▶ fase 5
 ```
 
 ---

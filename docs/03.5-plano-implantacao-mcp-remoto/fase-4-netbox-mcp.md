@@ -4,6 +4,42 @@
 
 ---
 
+## Revisão de 22/11/2026: o servidor oficial roda na `mcp01`, pela esteira
+
+> Esta revisão **tem precedência** sobre o desenho original das seções 1, 3 e 4 (servidor no notebook, `compose.sh` e tasks `mcp:netbox:*`). Os passos de NetBox (usuário, permissão, token, teste do `403`), o contrato e o Trivy continuam valendo. O servidor customizado (segunda trilha) está em `fase-4b-netbox-customizado.md`.
+
+**Decisão:** o `netbox-mcp-server` roda na VM `mcp01`, ao lado do `lab-hello`, e é entregue pela mesma esteira (role `mcp_runtime` → `mise run mcp:deploy`). Não roda mais no notebook. Motivo: é o ponto do plano (servidores MCP **remotos**, implantados por CI/CD), e o notebook só entra como origem da API do NetBox.
+
+**O que muda em relação ao texto original**
+
+| Tema | Original | Agora |
+|---|---|---|
+| Onde roda | notebook, rede Docker do NetBox, `127.0.0.1:8101` | `mcp01`, `10.10.10.13:8101` |
+| Como o servidor alcança o NetBox | `http://netbox:8080/` (rede Docker) | `http://10.10.10.1:8000/` (IP do notebook em `virbr1`, alcançável pelas VMs) |
+| NetBox | só `127.0.0.1:8000` | **também** `10.10.10.1:8000`; `ALLOWED_HOSTS` com `10.10.10.1`; firewall liberando só `10.10.10.13` |
+| Subir/descer | `compose.sh` e tasks `mcp:netbox:up/down` | role `mcp_runtime` e `mise run mcp:deploy` (item novo em `role_mcp.yml`) |
+| Digest | à mão no `compose.yaml` | à mão no `role_mcp.yml`, num PR (o CI não constrói imagem de terceiro; o `sed` do `propor-deploy` só troca o digest do `mcp-lab-hello`) |
+| Segredos | `secrets/netbox-mcp.env` com `NETBOX_TOKEN` e `NETBOX_MCP_AUTH_TOKEN` | mesmo arquivo, mas com **`NETBOX_MCP_API_TOKEN`** (token do `mcp-leitura`) e `NETBOX_MCP_AUTH_TOKEN`: `NETBOX_TOKEN` já é usado pelo `iac/ansible/run.sh` para o inventário dinâmico e colidiria |
+| Claude Code | `127.0.0.1:8101` | `.mcp.json` com `netbox-mcp01` em `http://10.10.10.13:8101/mcp` |
+
+**O que precisa ser implementado** (foi prototipado em 22/11/2026 e **desfeito** a pedido, para recomeçar na próxima sessão; o desenho validado está abaixo)
+
+1. **Role `mcp_runtime` generalizada** (hoje assume o `lab-hello`: variáveis `MCP_*` e `FASTMCP_*`, um `.env` só com `MCP_AUTH_TOKEN`, healthcheck em `/health`). Desenho que passou em yamllint, ansible-lint e na renderização dos templates:
+   - Cada item de `mcp_runtime_servidores` ganha `perfil` (`fastmcp`, o padrão, ou `generico`), `ambiente` (dict de variáveis não secretas, vão no compose) e `segredos` (dict `VARIAVEL_NO_CONTAINER: VARIAVEL_NO_CONTROLADOR`, vão no `.env` 0600 a partir do ambiente de quem roda o Ansible).
+   - `compose.yaml.j2`: `{% if (item.perfil | default('fastmcp')) == 'fastmcp' %}` mantém o bloco atual (o `lab-hello` tem de renderizar **idêntico**, para não reiniciar); no `else`, percorre `item.ambiente`. Healthcheck do perfil genérico: TCP em `127.0.0.1:8000` por `python -c "import socket…"` (a imagem do oficial tem `python`, não tem `/health`).
+   - `env.j2`: `item.segredos | default({'MCP_AUTH_TOKEN': item.token_env})`, para o `lab-hello` renderizar igual.
+   - `servidores.yml`: `assert` por servidor que falha se algum segredo estiver vazio (só fora do `--check`); health check HTTP só para `fastmcp` e `wait_for` TCP para os demais (`when` sobre `item.perfil | default('fastmcp')`).
+   - `run-mcp.sh`: encadear um segundo `sops exec-env` com `secrets/netbox-mcp.env` quando o arquivo existir.
+2. **Item `netbox-mcp` no `role_mcp.yml`:** `perfil: generico`, imagem `netboxlabs/netbox-mcp-server:<tag>@sha256:<digest>`, porta `8101`, `ambiente` (`NETBOX_URL`, `TRANSPORT=http`, `HOST=0.0.0.0`, `PORT=8000`, `VERIFY_SSL=false`, `LOG_LEVEL`) e `segredos` (`NETBOX_TOKEN: NETBOX_MCP_API_TOKEN`, `MCP_AUTH_TOKEN: NETBOX_MCP_AUTH_TOKEN`).
+3. **Tag e digest:** consulta de 22/11/2026: `1.3.0` (20/11, `sha256:79298525676f…`), `1.2.3` (18/11), `1.2.2` (13/11). **Não li o changelog.** Ler antes de fixar; a `1.2.3` é a alternativa mais antiga. Conferir de novo, os valores mudam.
+4. **NetBox na rede do lab** (por sua conta, reinicia o NetBox): em `inventory/netbox/docker-compose.override.yml` publicar também em `10.10.10.1:8000`; `ALLOWED_HOSTS: localhost 127.0.0.1 10.10.10.1`; firewall (nftables ou ufw, conferir qual o notebook usa) liberando a porta só para `10.10.10.13`.
+5. **Cliente:** `netbox-mcp01` no `.mcp.json` (à mão) e `mise run mcp:claude` carregando também `secrets/netbox-mcp.env`.
+6. **CI de terceiros:** `scan.sh` e `mcp-terceiros.yml` (passo 4.10) continuam valendo.
+
+**Cuidado de ordem:** com o item `netbox-mcp` no `group_vars` e sem `secrets/netbox-mcp.env`, o `mise run mcp:deploy` falha (de propósito, antes de tocar na VM). Faça o merge só quando o usuário, o token e o arquivo existirem, ou mantenha o item fora da `main` até lá.
+
+---
+
 ## 1. Objetivo e critérios de pronto
 
 ```
