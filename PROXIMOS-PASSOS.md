@@ -62,10 +62,12 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
     - [ ] (Opcional) Testar a `eco` no Claude Code interativo (`/mcp` e pedido em linguagem natural). Já testada em modo não interativo (`claude -p`).
     - [ ] No GitHub, *perfil → Packages → mcp-lab-hello*: conferir que o pacote está ligado ao `infra-lab` e é privado (fase 2, 4.3).
     - [x] Primeiro PR de deploy aberto pelo CI (#29), com merge e `mise run mcp:deploy` feitos pelo usuário (20/11/2026).
-    - [ ] **Próxima sessão**: responder as perguntas em aberto de `docs/fundamentos_para_estudo/ci-cd/ci-cd-no-lab.md` (partes 2a e 2b) e fazer a mudança de verdade: `"versao"` no `/health` → PR → merge → PR de deploy → deploy.
-    - [ ] Treinar o rollback: `git revert` do commit do PR #29 (num branch, com PR) → merge → `mise run mcp:deploy` → a `mcp01` volta para `216980de…`.
+    - [x] Perguntas das partes 2a e 2b de `ci-cd-no-lab.md` respondidas e mudança de verdade feita (25/11/2026): `"versao"` no `/health`, PR #34 → bot #35 → deploy; a `mcp01` roda `e5314d53…` (0.2.0).
+    - [ ] Treinar o rollback: `git revert` do commit do PR #35 (`23dfb4d`, num branch, com PR) → merge → `mise run mcp:deploy` → a `mcp01` volta para `14cd24df…` (0.1.0, sem `versao`; tem a CVE da `libzstd1`, então é só exercício: depois reverter o revert).
     - [ ] Validade do token do GHCR (`GHCR_PULL_TOKEN` em `secrets/mcp.env`): renovar antes de expirar com `sops edit secrets/mcp.env` e `mise run mcp:deploy`.
-    - [ ] Observar a esteira com mudanças reais, uma por PR (fase 2): exercício de quebra do contrato do 4.7 (`texto` → `mensagem`); `version=` no `FastMCP(...)`; FastMCP 4.1.6; Inspector 2.14.0; smoke também com `--protocol-era modern`.
+    - [ ] Observar a esteira com mudanças reais, uma por PR (fase 2): exercício de quebra do contrato do 4.7 (`texto` → `mensagem`); FastMCP 4.1.6; Inspector 2.14.0; smoke também com `--protocol-era modern`.
+
+- [ ] Varredura periódica da imagem em produção (Trivy agendado no GitHub Actions sobre o digest do `role_mcp.yml`): a CVE da `libzstd1` apareceu em `14cd24df` já implantada e só foi vista no build seguinte.
 
 - [ ] **Estudar testes de software** (para depois): perguntas em aberto e plano em `docs/fundamentos_para_estudo/ci-cd/testes-de-software.md`; aplicar primeiro ao inventário próprio (`docs/06-plano-implementacao-banco-de-dados.md`).
 

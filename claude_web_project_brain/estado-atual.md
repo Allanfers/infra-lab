@@ -26,8 +26,9 @@
 - Fase 4b: servidor customizado `netbox-inventario` (Python/FastMCP, saída sanitizada, porta 8102) ao lado do oficial, para comparar — planejada em `fase-4b-netbox-customizado.md`; só depois do oficial testado.
 - Fase 5: TLS com Caddy e gateway ToolHive (exploratória) — não iniciada.
 - Primeiro ciclo da esteira feito em 20/11/2026: o CI publicou a imagem e abriu o PR de deploy #29; o usuário fez o merge e o `mise run mcp:deploy` (git = VM, smoke OK).
-- Próximo: **fase 4 (oficial na `mcp01`) e depois a 4b (customizado)**; antes ou entre elas, retomar `docs/fundamentos_para_estudo/ci-cd/ci-cd-no-lab.md` (perguntas em aberto das partes 2a e 2b), fazer uma mudança de verdade no `lab-hello` (`"versao"` no `/health`) e observar a esteira inteira; treinar o rollback; depois a fase 4 (`netbox-mcp-server`).
-- Passos operacionais pendentes (manuais, em `PROXIMOS-PASSOS.md`): adicionar `docs/fundamentos_para_estudo/` a este projeto e atualizar as instruções; conferir o pacote no GHCR; observar a esteira com mudanças reais (quebra de contrato, `version=`, FastMCP 4.1.6, Inspector 2.14.0); tcpdump e TUI opcionais.
+- Segundo ciclo, com mudança de código, em 25/11/2026: `lab-hello` 0.2.0 (`"versao"` no `/health`, PR #34) → bot #35 → deploy; a `mcp01` roda `sha256:e5314d53…`. O Dockerfile passou a fixar a `libzstd1` corrigida (CVE-2026-124851). Registro e lições (o `--check` não encadeia simulações) em `ci-cd/ci-cd-no-lab.md`.
+- Próximo: **fase 4 (oficial na `mcp01`) e depois a 4b (customizado)**; antes ou entre elas, treinar o rollback (`git revert` do PR #35); depois a fase 4 (`netbox-mcp-server`).
+- Passos operacionais pendentes (manuais, em `PROXIMOS-PASSOS.md`): adicionar `docs/fundamentos_para_estudo/` a este projeto e atualizar as instruções; conferir o pacote no GHCR; observar a esteira com mudanças reais (quebra de contrato, FastMCP 4.1.6, Inspector 2.14.0); tcpdump e TUI opcionais.
 
 **Banco de dados** (plano `docs/06-plano-implementacao-banco-de-dados.md`)
 - Fase 0: 0.1 feito. Próximos: **0.2** estudar o modelo do NetBox no DBeaver; **0.3** listar as perguntas que o inventário precisa responder.
