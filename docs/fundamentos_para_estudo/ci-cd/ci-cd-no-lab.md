@@ -114,8 +114,11 @@ O revert não apaga B: cria C com a mudança contrária. A imagem antiga continu
 ### Confirmação
 
 1. Entrega × implantação → "entrega demanda o humano aprovar; implantação vai direto". ✅
-2. Por que digest e não tag → reexplicado acima. **Em aberto**: o que acontece no próximo deploy se alguém republicar a tag `sha-a32e3ce1d9d0` com outra imagem? Por quê?
-3. Rollback → `git revert` (reexplicado acima). **Em aberto**: se alguém trocar o container na `mcp01` à mão e depois rodar `mise run mcp:deploy`, qual versão fica?
+2. Por que digest e não tag → reexplicado acima. Tag `sha-a32e3ce1d9d0` republicada com outra imagem: o próximo deploy leva a mesma imagem de antes, porque o `group_vars` fixa o digest e a tag nunca é lida. ✅ (sessão de 22/11)
+3. Rollback → `git revert` (reexplicado acima). Container trocado à mão na `mcp01` + `mise run mcp:deploy` → volta a versão do git. ✅ Como a diferença é detectada, em duas camadas:
+   - **Arquivo**: o Ansible renderiza `compose.yaml.j2` e compara com `/opt/mcp/lab-hello/compose.yaml`; se difere, reescreve (`changed`).
+   - **Container**: o Compose grava labels no container (`com.docker.compose.project`, `…service`, `…config-hash`). No `up`, recalcula o hash da configuração desejada e compara com o gravado, e compara a imagem; se difere ou o container sumiu, recria. Se bate, nada (`changed=0`). O `--check` faz as mesmas comparações sem aplicar.
+   - Limite: um container criado fora do Compose (`docker run`) não tem as labels e não é removido; o deploy garante o **projeto** `lab-hello`, não a VM inteira (se ocupasse a porta 8100, o deploy falharia por conflito).
 
 ---
 
@@ -168,13 +171,17 @@ Nuances:
 2. **PR testa, `main` publica**: no PR, login e publicação aparecem como *skipped*. Uma mudança só existe para o CD depois do merge.
 3. **Duas esteiras**: mudança de **aplicação** (`apps/`: "qual software existe?", produz um digest) × mudança de **estado desejado** (`iac/`: "qual versão roda onde?", produz um commit). O PR de deploy é a ponte: o bot escreve o digest de uma na outra.
 
-### Confirmação (para a próxima sessão)
+### Confirmação (respondida em 22/11)
 
-Para cada caso: roda o `mcp-servers`? Nasce PR de deploy?
+| Caso | `mcp-servers`? | PR de deploy? | Resposta |
+|---|---|---|---|
+| 1. Docstring da `eco` no `server.py` | ✅ | ✅ | ✅ Caminho bate. A docstring vira a *description* da tool, mas o `contrato/tools.json` só guarda `name` e `inputSchema`: o contrato não acusa |
+| 2. `compose.yaml` de **dev** (`apps/mcp-servers/lab-hello/compose.yaml`) | ✅ | ✅ (pode fechar) | ❌ Era a pegadinha: o filtro olha o **caminho**, não o uso. O arquivo nem entra na imagem, mas o merge reconstrói e o digest muda |
+| 3. `README` de `iac/ansible/` | ❌ | ❌ | ✅ Só o `CI` roda (não tem filtro de caminho) |
 
-1. Mudar só a docstring da `eco` no `server.py`.
-2. Mudar o `compose.yaml` de **desenvolvimento** (`apps/mcp-servers/lab-hello/compose.yaml`), que só o notebook usa. (Tem pegadinha.)
-3. Mudar o `README` de `iac/ansible/`.
+Refinar o filtro (`paths-ignore`) evitaria o caso 2, ao custo de arriscar não testar um arquivo que importa: gatilho largo é a escolha comum.
+
+**Por que o digest muda sem mudar código?** O digest é o sha256 de todos os bytes (config + camadas), e o build **não é reproduzível**: o `config` guarda a data do build (`created`), os arquivos das camadas guardam o horário de modificação e o `apt-get` deixa logs e índices com data. Mesmo software, bytes diferentes. Dois builds do mesmo commit: digests diferentes se forem do zero (CI, `--no-cache`); iguais no notebook se o cache reaproveitar todas as camadas. ✅ Builds reproduzíveis existem (`SOURCE_DATE_EPOCH`, snapshot de pacotes), mas o lab não usa: é por isso que se **constrói uma vez e promove** o digest testado.
 
 ### Depois: a mudança de verdade
 

@@ -19,13 +19,15 @@ FROM python:3.14.10-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980
 # Liga o pacote do GHCR a este repositório (herda dele quem pode ver a imagem privada)
 LABEL org.opencontainers.image.source="https://github.com/Allanfers/infra-lab"
 
-# zlib1g: correção de segurança (CVE-2026-85091) que a base ainda não traz; versão fixada.
-#   Remover esta linha quando o digest da base já vier com ela (o Trivy acusa se faltar).
+# zlib1g (CVE-2026-85091) e libzstd1 (CVE-2026-124851): correções de segurança que a base
+#   ainda não traz; versões fixadas. Remover cada linha quando o digest da base já vier
+#   com ela (o Trivy acusa se faltar).
 # pip/ensurepip: o servidor usa o .venv do uv; o pip da base só traz bibliotecas vendorizadas
 #   antigas (urllib3, msgpack, setuptools) que o Trivy aponta e que nada aqui executa.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade \
        zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
+       libzstd1=1.5.7+dfsg-1+deb13u1 \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/python3.14/site-packages/pip \
               /usr/local/lib/python3.14/site-packages/pip-*.dist-info \
