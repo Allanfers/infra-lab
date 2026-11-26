@@ -63,7 +63,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
     - [ ] No GitHub, *perfil → Packages → mcp-lab-hello*: conferir que o pacote está ligado ao `infra-lab` e é privado (fase 2, 4.3).
     - [x] Primeiro PR de deploy aberto pelo CI (#29), com merge e `mise run mcp:deploy` feitos pelo usuário (20/11/2026).
     - [x] Perguntas das partes 2a e 2b de `ci-cd-no-lab.md` respondidas e mudança de verdade feita (25/11/2026): `"versao"` no `/health`, PR #34 → bot #35 → deploy; a `mcp01` roda `e5314d53…` (0.2.0).
-    - [ ] Treinar o rollback: `git revert` do commit do PR #35 (`23dfb4d`, num branch, com PR) → merge → `mise run mcp:deploy` → a `mcp01` volta para `14cd24df…` (0.1.0, sem `versao`; tem a CVE da `libzstd1`, então é só exercício: depois reverter o revert).
+    - [ ] (Opcional; o usuário decidiu não fazer em 25/11/2026) Treinar o rollback: `git revert` do commit do PR #35 (`23dfb4d`, num branch, com PR) → merge → `mise run mcp:deploy` → a `mcp01` volta para `14cd24df…` (0.1.0, sem `versao`; tem a CVE da `libzstd1`, então é só exercício: depois reverter o revert).
     - [ ] Validade do token do GHCR (`GHCR_PULL_TOKEN` em `secrets/mcp.env`): renovar antes de expirar com `sops edit secrets/mcp.env` e `mise run mcp:deploy`.
     - [ ] Observar a esteira com mudanças reais, uma por PR (fase 2): exercício de quebra do contrato do 4.7 (`texto` → `mensagem`); FastMCP 4.1.6; Inspector 2.14.0; smoke também com `--protocol-era modern`.
 
