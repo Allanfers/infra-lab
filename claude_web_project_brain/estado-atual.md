@@ -27,7 +27,7 @@
 - Fase 5: TLS com Caddy e gateway ToolHive (exploratória) — não iniciada.
 - Primeiro ciclo da esteira feito em 20/11/2026: o CI publicou a imagem e abriu o PR de deploy #29; o usuário fez o merge e o `mise run mcp:deploy` (git = VM, smoke OK).
 - Segundo ciclo, com mudança de código, em 25/11/2026: `lab-hello` 0.2.0 (`"versao"` no `/health`, PR #34) → bot #35 → deploy; a `mcp01` roda `sha256:e5314d53…`. O Dockerfile passou a fixar a `libzstd1` corrigida (CVE-2026-124851). Registro e lições (o `--check` não encadeia simulações) em `ci-cd/ci-cd-no-lab.md`.
-- Próximo: **fase 4 (oficial na `mcp01`) e depois a 4b (customizado)**; antes ou entre elas, treinar o rollback (`git revert` do PR #35); depois a fase 4 (`netbox-mcp-server`).
+- Próximo: **fase 4 (oficial na `mcp01`) e depois a 4b (customizado)**; o treino de rollback ficou opcional (o usuário decidiu não fazer); depois a fase 4 (`netbox-mcp-server`).
 - Passos operacionais pendentes (manuais, em `PROXIMOS-PASSOS.md`): adicionar `docs/fundamentos_para_estudo/` a este projeto e atualizar as instruções; conferir o pacote no GHCR; observar a esteira com mudanças reais (quebra de contrato, FastMCP 4.1.6, Inspector 2.14.0); tcpdump e TUI opcionais.
 
 **Banco de dados** (plano `docs/06-plano-implementacao-banco-de-dados.md`)
