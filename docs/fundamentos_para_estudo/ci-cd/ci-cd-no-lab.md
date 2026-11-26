@@ -183,6 +183,53 @@ Refinar o filtro (`paths-ignore`) evitaria o caso 2, ao custo de arriscar não t
 
 **Por que o digest muda sem mudar código?** O digest é o sha256 de todos os bytes (config + camadas), e o build **não é reproduzível**: o `config` guarda a data do build (`created`), os arquivos das camadas guardam o horário de modificação e o `apt-get` deixa logs e índices com data. Mesmo software, bytes diferentes. Dois builds do mesmo commit: digests diferentes se forem do zero (CI, `--no-cache`); iguais no notebook se o cache reaproveitar todas as camadas. ✅ Builds reproduzíveis existem (`SOURCE_DATE_EPOCH`, snapshot de pacotes), mas o lab não usa: é por isso que se **constrói uma vez e promove** o digest testado.
 
-### Depois: a mudança de verdade
+---
 
-Acrescentar `"versao"` ao JSON do `/health` (e subir a `version` do `pyproject.toml`). Antes de fazer, prever: quais jobs rodam no PR, o que muda no contrato (nada: o `/health` não é tool), o que o bot propõe depois do merge, e o que `mise run mcp:deploy:check` vai mostrar.
+## O segundo ciclo: a mudança de verdade (25/11/2026)
+
+`"versao"` no `/health` e `version` do `pyproject.toml` 0.1.0 → 0.2.0 (PR #34). Um teste garante `VERSAO` = `version` do pyproject: o projeto é *virtual* no uv (`source = { virtual = "." }` no `uv.lock`), não é instalado como pacote, então não há metadado para ler em tempo de execução.
+
+```
+PR #34 (apps/mcp-servers/**)
+  ├─ CI            validar ✅
+  └─ mcp-servers   testes ✅ (5) → imagem ✅ build, Trivy, smoke, contrato
+                   └─ login e publicar: skipped        ← PR testa
+                   propor deploy: skipped
+merge do #34 → main 8f9ddff
+  └─ mcp-servers   testes ✅ → imagem ✅ → PUBLICOU sha-8f9ddff04877 = sha256:e5314d53…   ← main publica
+                   propor deploy ✅ → PR #35 (bot): uma linha em role_mcp.yml, 14cd24df → e5314d53
+                   └─ CI no branch por workflow_dispatch ✅ (o pull_request do bot fica action_required)
+merge do #35 → git pull → mise run mcp:deploy:check → mise run mcp:deploy
+  └─ /health na mcp01: {"status":"ok","servidor":"lab-hello","versao":"0.2.0"}
+     check depois: changed=0; smoke com token OK; a VM guarda 216980de, 14cd24df e e5314d53
+```
+
+### Previsões
+
+| Pergunta | Resposta |
+|---|---|
+| 1. O que roda no PR? | Os dois workflows; login, publicação e `propor-deploy` *skipped* ✅ |
+| 2. O contrato muda? | Não: o `/health` é rota HTTP, não tool MCP ("contrato confere") ✅ |
+| 3. O que o bot faz? | Abre o PR que troca só a linha `imagem:` do `role_mcp.yml`, sem código ✅ |
+| 4. O que o `--check` mostra antes do deploy? | Previsto `changed=2` (template + compose). Deu **`changed=1`**: só o template |
+
+### Lição 1: o `--check` não encadeia simulações
+
+```
+--check (nada é gravado)
+ 1) template → git × arquivo na VM → diferente → "changed" (não grava)
+ 2) compose  → lê o compose.yaml que ESTÁ na VM (o antigo) × container (o antigo) → igual → "ok"
+deploy real
+ 1) template → grava o arquivo novo → changed
+ 2) compose  → arquivo novo × container antigo → recria → changed      (changed=2)
+```
+
+No check, cada task vê o mundo real, não o efeito simulado das anteriores. `changed≥1` já denuncia o drift; o check só pode **subestimar a cascata**.
+
+### Lição 2: o mundo muda sem você mudar nada
+
+O primeiro build local falhou no Trivy: entre 20/11 e 25/11 saiu a CVE-2026-124851 (HIGH, `libzstd1`, com correção no Debian). O Dockerfile passou a fixar `libzstd1=1.5.7+dfsg-1+deb13u1`, como a `zlib1g`. Consequência: a imagem que rodava (`14cd24df`) tinha a CVE e ninguém foi avisado, porque o Trivy só olha **no build**. Varrer periodicamente o que está em produção (agendado, não só no PR) fecha essa lacuna; o lab ainda não faz.
+
+### Lição 3: o Ansible lê a cópia local
+
+O bot abrir o PR não muda nada na `mcp01`, nem o merge sozinho: o deploy roda o que está no clone do notebook. Sem `git pull`, o check daria `changed=0`.
