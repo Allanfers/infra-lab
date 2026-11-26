@@ -17,7 +17,11 @@ def _autenticacao() -> StaticTokenVerifier | None:
     return StaticTokenVerifier(tokens={token: {"sub": "claude-code", "client_id": "infra-lab"}})
 
 
-mcp = FastMCP("lab-hello", auth=_autenticacao())
+# Mesma versão do pyproject.toml (o teste test_versao_igual_ao_pyproject garante). O projeto
+# é "virtual" no uv (não é instalado como pacote), então não dá para ler a versão dos metadados.
+VERSAO = "0.2.0"
+
+mcp = FastMCP("lab-hello", version=VERSAO, auth=_autenticacao())
 
 
 @mcp.tool
@@ -34,7 +38,7 @@ def hora_do_servidor() -> str:
 
 @mcp.custom_route("/health", methods=["GET"])
 async def health(request: Request) -> JSONResponse:
-    return JSONResponse({"status": "ok", "servidor": "lab-hello"})
+    return JSONResponse({"status": "ok", "servidor": "lab-hello", "versao": VERSAO})
 
 
 if __name__ == "__main__":
