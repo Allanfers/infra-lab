@@ -156,5 +156,19 @@ env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "eco", SMOKE_ARGS = '{"texto"
 run = "sops exec-env secrets/mcp.env 'MCP_AUTH_TOKEN=$MCP_LAB_TOKEN apps/mcp-servers/scripts/smoke.sh http://10.10.10.13:8100/mcp apps/mcp-servers/lab-hello/contrato/tools.json'"
 
 [tasks."mcp:claude"]
-description = "Inicia o Claude Code com o token do lab-hello-mcp01 no ambiente (só ele: sem a credencial do GHCR)"
-run = "sops exec-env secrets/mcp.env 'env -u GHCR_PULL_USER -u GHCR_PULL_TOKEN claude'"
+description = "Inicia o Claude Code com os tokens dos servidores da mcp01 (sem a credencial do GHCR nem o token do NetBox)"
+run = "sops exec-env secrets/mcp.env \"sops exec-env secrets/netbox-mcp.env 'env -u GHCR_PULL_USER -u GHCR_PULL_TOKEN -u NETBOX_MCP_API_TOKEN claude'\""
+
+[tasks."mcp:netbox:contrato"]
+description = "Grava o contrato (tools/list) do netbox-mcp na mcp01"
+env = { INSPECTOR_VERSION = "2.13.0", GRAVAR_CONTRATO = "1" }
+run = "sops exec-env secrets/netbox-mcp.env 'MCP_AUTH_TOKEN=$NETBOX_MCP_AUTH_TOKEN apps/mcp-servers/scripts/smoke.sh http://10.10.10.13:8101/mcp platform/mcp/netbox-mcp/contrato/tools.json'"
+
+[tasks."mcp:netbox:smoke"]
+description = "Compara o netbox-mcp da mcp01 com o contrato gravado (mostra o que o fornecedor mudou) e lista as VMs"
+env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "netbox_get_objects", SMOKE_ARGS = '{"object_type":"virtualization.virtualmachine","filters":{},"fields":["name"],"limit":5}' }
+run = "sops exec-env secrets/netbox-mcp.env 'MCP_AUTH_TOKEN=$NETBOX_MCP_AUTH_TOKEN apps/mcp-servers/scripts/smoke.sh http://10.10.10.13:8101/mcp platform/mcp/netbox-mcp/contrato/tools.json'"
+
+[tasks."mcp:varredura"]
+description = "Trivy em todas as imagens do role_mcp.yml (credencial de leitura do GHCR só em memória)"
+run = "sops exec-env secrets/mcp.env 'TRIVY_USERNAME=$GHCR_PULL_USER TRIVY_PASSWORD=$GHCR_PULL_TOKEN scripts/varrer-imagens-mcp.sh'"

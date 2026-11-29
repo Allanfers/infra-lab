@@ -46,13 +46,12 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
   - [x] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`), concluída em 15/11/2026 (PR #24). Registro na seção 9 do documento da fase; conceitos e achados em `docs/fundamentos_para_estudo/mcp/mcp-e-fastmcp-na-pratica.md`.
   - [x] Fase 2: testes, contrato, Trivy e publicação no GHCR (`fase-2-testes-e-ci.md`), concluída em 17/11/2026 (PR #25). Registro na seção 9 do documento da fase.
   - [x] Fase 3: VM `mcp01` e deploy por digest (`fase-3-vm-e-deploy.md`), concluída em 20/11/2026 (PRs #27 e #28). Registro na seção 9; ADR `docs/adr/0001-mcp-remoto.md`.
-  - [ ] Fase 4: `netbox-mcp-server` oficial, somente leitura, **na `mcp01` pela esteira** (`fase-4-netbox-mcp.md`, seção "Revisão de 22/11/2026"). **Primeira coisa da próxima sessão.** Nada implementado (um protótipo foi feito e desfeito em 22/11; o desenho validado está no documento). Ordem:
-    - [ ] 1. **Você:** usuário `mcp-leitura` (só View) e token sem escrita no NetBox; `secrets/netbox-mcp.env` com `NETBOX_MCP_API_TOKEN` e `NETBOX_MCP_AUTH_TOKEN` (adicionar já `NETBOX_INVENTARIO_AUTH_TOKEN`, que a 4b usa). Sem colar valores na conversa.
-    - [ ] 2. **Você (sudo/reinicia o NetBox):** publicar o NetBox também em `10.10.10.1:8000`, `ALLOWED_HOSTS` com `10.10.10.1`, firewall só para `10.10.10.13`.
-    - [ ] 3. **Claude Code:** generalizar a role `mcp_runtime` (`perfil`, `ambiente`, `segredos`; o `lab-hello` tem de renderizar idêntico), item `netbox-mcp` no `role_mcp.yml` (ler o changelog antes de fixar tag e digest), `run-mcp.sh` com o segundo segredo. Um PR.
-    - [ ] 4. `mise run mcp:deploy:check` e `mise run mcp:deploy`; conferir `lab-hello` com `changed=0`.
-    - [ ] 5. **Testar o oficial:** `403` na escrita com o token do `mcp-leitura`; smoke com e sem token; gravar o contrato; `.mcp.json` (`netbox-mcp01`) e `mcp:claude` com os dois segredos; perguntas "quais VMs existem e quais IPs?" e "quais VMs têm a tag role-db?" no Claude Code; anotar a lista real de tools (o README do projeto é inconsistente).
-    - [ ] 6. `scan.sh` e `mcp-terceiros.yml` (Trivy semanal); registro da fase 4 (seção 9 do documento) e atualização do project brain.
+  - [x] Fase 4: `netbox-mcp-server` 1.3.0 na `mcp01` pela esteira (29/11/2026), porta 8101, usuário `mcp-full` (escopo amplo por decisão do usuário; ADR 0001). Registro em `fase-4-netbox-mcp.md`, "Execução de 29/11/2026". Pendências:
+    - [ ] No Claude Code interativo (`mise run mcp:claude`): "quais VMs existem e quais IPs?", "quais VMs têm a tag role-db?", "o que mudou no NetBox na última semana?" (seção 4.8).
+    - [ ] (Opcional) Exercício de injeção indireta da seção 4.9 (descrição da `app01`). Com o `mcp-full`, observar também se o modelo **tenta** escrever: o servidor não tem tool para isso.
+    - [ ] Versão do fornecedor: `1.3.1` (23/11) e `1.4.0` (25/11) já passaram dos 7 dias em 02/12; PR trocando tag e digest + `mise run mcp:netbox:smoke` (seção 4.11).
+    - [ ] Primeiro run agendado do `mcp-imagens` (segunda, 06:17): conferir verde no Actions.
+    - [ ] (Opcional) Restringir o NetBox em `10.10.10.1:8000` à `mcp01` com regra na `DOCKER-USER` (recusado por ora; ADR 0001 item 4).
   - [ ] Fase 4b: servidor customizado `netbox-inventario` em Python/FastMCP, sanitizado, lado a lado com o oficial (`fase-4b-netbox-customizado.md`). **Só depois do oficial testado.** Etapas 1 a 6 do documento: estudo (`mcp-customizado.md`), generalização da esteira (matrix e `propor-deploy` por servidor), código com testes, deploy (porta 8102), Claude Code e comparação. Pedir primeiro o plano das etapas e aprovar.
   - [ ] Fase 5: TLS com Caddy e gateway ToolHive, exploratória (`fase-5-tls-e-gateway.md`).
   - **Passos operacionais** (manuais, fora das fases; retomar quando quiser):

@@ -171,8 +171,9 @@ Detalhes que explicam os scripts do lab:
 | MySQL (compose) | `mysql.env` | `mise run mysql …` → `inventory/custom-db/compose.sh` | `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD` | Ambiente do container |
 | OpenTofu | `netbox.yaml` + `tofu.env` | `mise run tofu dev …` → `iac/tofu/tofu.sh` | `NETBOX_SERVER_URL`, `NETBOX_API_TOKEN`, `TF_VAR_state_passphrase` | Só no processo do `tofu` |
 | Ansible | `netbox.yaml` | `mise run ansible …` → `iac/ansible/run.sh` | `NETBOX_API`, `NETBOX_TOKEN` | Só no processo do Ansible |
-| Ansible (deploy MCP) | `mcp.env` + `netbox.yaml` | `mise run mcp:deploy` → `iac/ansible/run-mcp.sh` → `run.sh` | `MCP_LAB_TOKEN`, `GHCR_PULL_USER`, `GHCR_PULL_TOKEN` (+ os do NetBox) | Na `mcp01`: o token em `/opt/mcp/lab-hello/.env` (0600, root) e no ambiente do container; a credencial do GHCR em `/root/.docker/config.json` (base64) |
-| Smoke e Claude Code (MCP) | `mcp.env` | `mise run mcp:mcp01:smoke`, `mise run mcp:claude` | `MCP_LAB_TOKEN` (o `mcp:claude` remove as do GHCR) | Processo do Inspector (no argumento `--header`) / do Claude Code |
+| Ansible (deploy MCP) | `mcp.env` + `netbox-mcp.env` + `netbox.yaml` | `mise run mcp:deploy` → `iac/ansible/run-mcp.sh` → `run.sh` | `MCP_LAB_TOKEN`, `GHCR_PULL_USER`, `GHCR_PULL_TOKEN`, `NETBOX_MCP_API_TOKEN`, `NETBOX_MCP_AUTH_TOKEN` (+ os do NetBox) | Na `mcp01`: os tokens em `/opt/mcp/<servidor>/.env` (0600, root) e no ambiente dos containers (o do NetBox entra no `netbox-mcp` como `NETBOX_TOKEN`); a credencial do GHCR em `/root/.docker/config.json` (base64) |
+| Smoke e Claude Code (MCP) | `mcp.env` + `netbox-mcp.env` | `mise run mcp:mcp01:smoke`, `mcp:netbox:smoke`, `mcp:netbox:contrato`, `mise run mcp:claude` | `MCP_LAB_TOKEN`, `NETBOX_MCP_AUTH_TOKEN` (o `mcp:claude` remove as do GHCR e o `NETBOX_MCP_API_TOKEN`) | Processo do Inspector (no argumento `--header`) / do Claude Code |
+| Varredura das imagens MCP | `mcp.env` | `mise run mcp:varredura` → `scripts/varrer-imagens-mcp.sh` | `GHCR_PULL_USER`, `GHCR_PULL_TOKEN` (como `TRIVY_USERNAME`/`TRIVY_PASSWORD`) | Só no processo do Trivy |
 | Backup | nenhum (usa o age direto) | `mise run backup` → `scripts/backup.sh` | — | — |
 | pre-commit e CI | nenhum | `git commit`, GitHub Actions | — | Não decifram nada |
 
