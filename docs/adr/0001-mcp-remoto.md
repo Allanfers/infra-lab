@@ -25,3 +25,12 @@
 - O `ufw` **não** filtra portas publicadas pelo Docker (o tráfego é desviado na tabela `nat`). O limite de acesso à `10.10.10.13:8100` é a rede `lab-dev` e o token. Em empresa: cadeia `DOCKER-USER` ou firewall de rede.
 - O PR de deploy é aberto pelo `GITHUB_TOKEN`: o repositório precisa permitir que o Actions crie PRs, e o CI desse PR é disparado por `workflow_dispatch`.
 - Acrescentar uma VM recria a rede `lab-dev` (limitação do provider libvirt 0.9.9).
+
+## Atualização de 29/11/2026: servidor de terceiro na `mcp01` (fase 4)
+
+Decisões do usuário, registradas como riscos aceitos de um lab:
+
+4. **NetBox publicado também em `10.10.10.1:8000` (virbr1), sem filtro por IP.** O `netbox-mcp` da `mcp01` precisa da API. Como o `ufw` não filtra portas publicadas pelo Docker, uma regra `ufw allow from 10.10.10.13` não restringiria nada; a alternativa (regra na cadeia `DOCKER-USER`, persistida no `/etc/ufw/after.rules`) foi oferecida e recusada. Consequência: `app01` e `db01` também alcançam a API; o limite é a rede `lab-dev` e o token.
+5. **Escopo amplo no lugar do menor privilégio.** O plano previa o usuário `mcp-leitura` (só *view*) e token sem escrita; o usuário escolheu o usuário **`mcp-full`**, com permissão de *view/add/change/delete* em todos os tipos de objeto (não é superuser). Hoje o servidor oficial só tem tools de leitura (contrato: `netbox_get_objects`, `netbox_get_object_by_id`, `netbox_search_objects`, `netbox_get_changelogs`), então o efeito prático é nulo **enquanto o contrato não mudar**: uma versão nova com tool de escrita, uma falha do servidor ou uma injeção de prompt indireta teriam o token como único limite, e ele não limita. O `mise run mcp:netbox:smoke` acusa tool nova antes de liberar a versão. Usuário próprio (e não o `lab`, de administração) mantém o changelog do NetBox separado por autor.
+6. **Role `mcp_runtime` com perfis.** `fastmcp` (servidor nosso: `/health`, variáveis `MCP_*`/`FASTMCP_*`) e `generico` (terceiro: variáveis em `ambiente`, saúde por TCP); segredos por servidor (`segredos`), com assert que falha antes de tocar na VM se algum vier vazio.
+7. **Varredura agendada das imagens implantadas** (`mcp-imagens.yml`, segundas): o Trivy do build não vê CVE publicada depois (caso da `libzstd1`, 25/11/2026).

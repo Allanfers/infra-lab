@@ -1,0 +1,41 @@
+# Varredura das imagens que o estado desejado manda rodar na mcp01 (role_mcp.yml): a nossa, já
+# varrida no build pelo mcp-servers, e as de terceiros, que o CI não constrói. O agendamento é o
+# que importa: uma CVE nova aparece sem nenhuma mudança no repo (caso da libzstd1, 25/11/2026).
+name: mcp-imagens
+
+on:
+  pull_request:
+    paths:
+      - "iac/ansible/inventories/group_vars/role_mcp.yml"
+      - "scripts/varrer-imagens-mcp.sh"
+      - ".github/workflows/mcp-imagens.yml"
+  schedule:
+    - cron: "17 9 * * 1"   # segundas, 06:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read           # puxar a imagem privada do GHCR
+
+jobs:
+  varrer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Trivy do mise.toml (mesma versão do notebook)
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+        with:
+          install_args: trivy
+
+      - name: Login no GHCR (leitura)
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      - name: Varrer as imagens do estado desejado
+        run: scripts/varrer-imagens-mcp.sh

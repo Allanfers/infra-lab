@@ -67,8 +67,8 @@ Execução no lab: a fase 1 foi executada em 09–15/11/2026, incluindo Docker b
 | Imagem própria | `ghcr.io/allanfers/mcp-lab-hello` (nome no GHCR sempre em minúsculas) |
 | VM | `mcp01`, `10.10.10.13`, MAC `52:54:00:0a:0a:0d`, tag `role-mcp` |
 | Servidor de terceiro | `netbox-mcp` (imagem `netboxlabs/netbox-mcp-server`) |
-| Usuário do NetBox para o agente | `mcp-leitura` |
-| Segredos | `secrets/mcp.env` (token do `lab-hello` e credencial de pull do GHCR) · `secrets/netbox-mcp.env` (token somente leitura do NetBox) |
+| Usuário do NetBox para o agente | `mcp-full` (escopo amplo, decisão de 29/11/2026; ADR 0001) |
+| Segredos | `secrets/mcp.env` (token do `lab-hello` e credencial de pull do GHCR) · `secrets/netbox-mcp.env` (token do `mcp-full` e token de acesso ao `netbox-mcp`) |
 
 ### 4.2 Portas
 
@@ -76,7 +76,8 @@ Execução no lab: a fase 1 foi executada em 09–15/11/2026, incluindo Docker b
 |---|---|---|---|
 | `127.0.0.1:8100` | notebook | `lab-hello` local | 1 |
 | `10.10.10.13:8100` | `mcp01` | `lab-hello` implantado | 3 |
-| `127.0.0.1:8101` | notebook | `netbox-mcp` | 4 |
+| `10.10.10.13:8101` | `mcp01` | `netbox-mcp` | 4 |
+| `10.10.10.1:8000` | notebook (virbr1) | NetBox para a `mcp01` | 4 |
 | `127.0.0.1:8110` | notebook | proxy do ToolHive | 5 |
 | `10.10.10.13:443` | `mcp01` | Caddy (TLS) | 5 |
 
@@ -96,9 +97,7 @@ infra-lab/
 │       ├── contrato/tools.json
 │       ├── Dockerfile
 │       └── compose.yaml                  # só desenvolvimento local
-├── platform/mcp/                         ← INFRA de servidores de terceiros (fase 4)
-│   ├── netbox-mcp/{compose.yaml,compose.sh,contrato/tools.json}
-│   └── scripts/scan.sh                   # Trivy nas imagens de terceiros
+├── platform/mcp/netbox-mcp/contrato/tools.json   ← contrato do servidor de terceiro (fase 4)
 ├── iac/
 │   ├── tofu/envs/dev/                    # + mcp01 (fase 3)
 │   └── ansible/
@@ -107,11 +106,11 @@ infra-lab/
 │       ├── roles/mcp_runtime/            # Docker + servidores na mcp01 (fase 3)
 │       ├── roles/mcp_tls/                # Caddy (fase 5)
 │       └── inventories/group_vars/<grupo-mcp>.yml   # ← digests: estado desejado
-├── scripts/claude.sh                     # inicia o Claude Code com os tokens (fase 4)
+├── scripts/varrer-imagens-mcp.sh         # Trivy em todas as imagens do role_mcp.yml (fase 4)
 ├── secrets/{mcp.env,netbox-mcp.env}      # cifrados
 ├── .github/workflows/
 │   ├── mcp-servers.yml                   # CI do código (fase 2; PR de deploy na fase 3)
-│   └── mcp-terceiros.yml                 # varredura de imagens de terceiros (fase 4)
+│   └── mcp-imagens.yml                   # varredura agendada das imagens implantadas (fase 4)
 ├── docs/adr/                             # ADRs das fases 3 e 5
 ├── .mcp.json                             # servidores para o Claude Code
 └── mise.toml                             # + node, tasks mcp:* e claude
@@ -143,7 +142,7 @@ A RAM é a restrição do lab. Valores de container **não foram medidos**; meç
 |---|---|---|
 | `lab-hello` (container Python) | limite configurado em 256 MiB | ~79 MiB ocioso (10/11/2026, `docker stats`); ~85 MiB na `mcp01` (20/11/2026), com a VM em ~480 MiB livres de 961 MiB |
 | VM `mcp01` | 1 GiB alocado | — |
-| `netbox-mcp` | limite configurado em 256 MiB | — |
+| `netbox-mcp` | limite configurado em 256 MiB | ~81 MiB na `mcp01` (29/11/2026) |
 | ToolHive (`thv` + proxy) | desconhecido | — |
 | Caddy na `mcp01` | desconhecido | — |
 

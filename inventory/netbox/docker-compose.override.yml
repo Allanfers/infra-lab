@@ -2,11 +2,14 @@
 # - Segredos: variáveis de ambiente injetadas pelo ./compose.sh a partir de secrets/netbox.env (sops).
 #   O sops não grava segredo em disco, mas o Docker guarda as variáveis na configuração do container
 #   (docker inspect). Os env/*.env do upstream não são usados (env_file: !reset).
-# - Imagens: tag exata + digest. Portas só em 127.0.0.1 (NetBox 8000, Postgres 5432). Limite de memória por container.
+# - Imagens: tag exata + digest. Portas só em 127.0.0.1 (NetBox 8000, Postgres 5432), e o NetBox também em
+#   10.10.10.1:8000 (virbr1, rede lab-dev) para o netbox-mcp da mcp01. Limite de memória por container.
+#   Sem filtro por IP: o ufw não filtra portas publicadas pelo Docker; a API continua exigindo token
+#   (risco aceito, docs/adr/0001-mcp-remoto.md). A virbr1 tem de existir quando o NetBox sobe.
 name: netbox
 
 x-netbox-env: &netbox-env
-  ALLOWED_HOSTS: localhost 127.0.0.1
+  ALLOWED_HOSTS: localhost 127.0.0.1 10.10.10.1
   DB_HOST: postgres
   DB_NAME: netbox
   DB_USER: netbox
@@ -38,6 +41,7 @@ services:
     environment: *netbox-env
     ports:
       - "127.0.0.1:8000:8080"
+      - "10.10.10.1:8000:8080"   # rede do lab (virbr1): só para o netbox-mcp na mcp01
     mem_limit: 1g
 
   netbox-worker:

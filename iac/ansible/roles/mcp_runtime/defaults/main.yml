@@ -2,7 +2,13 @@
 # Onde ficam o compose.yaml e o .env de cada servidor na VM.
 mcp_runtime_raiz: /opt/mcp
 
-# Estado desejado: um item por servidor (nome, imagem por digest, porta, variável do token).
+# Estado desejado: um item por servidor. Campos:
+#   nome, imagem (por digest), porta (na VM; dentro do container é sempre 8000)
+#   perfil: fastmcp (padrão: servidor nosso, com /health e as variáveis MCP_*/FASTMCP_*)
+#           ou generico (terceiro: variáveis de "ambiente", saúde só por TCP)
+#   ambiente: variáveis não secretas (só no perfil generico), vão no compose.yaml
+#   segredos: {VARIAVEL_NO_CONTAINER: VARIAVEL_NO_AMBIENTE_DO_ANSIBLE}, vão no .env 0600
+#             (sem segredos: {MCP_AUTH_TOKEN: <token_env>}, o formato do lab-hello)
 # Definido no group_vars do grupo role_mcp; vazio aqui de propósito.
 mcp_runtime_servidores: []
 

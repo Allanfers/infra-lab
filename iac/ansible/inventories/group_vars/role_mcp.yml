@@ -7,5 +7,24 @@ mcp_runtime_servidores:
     porta: 8100
     token_env: MCP_LAB_TOKEN
 
+  # Servidor de terceiro (NetBox Labs): o CI não constrói esta imagem e o propor-deploy não troca
+  # este digest; versão nova é PR à mão (fase-4-netbox-mcp.md, 4.11). Changelog lido em 29/11/2026.
+  - nome: netbox-mcp
+    perfil: generico
+    imagem: docker.io/netboxlabs/netbox-mcp-server:1.3.0@sha256:79298525676fa907cdc30cf9ce7b24beeee08ae4671f17bf2b36f972855e858c
+    porta: 8101
+    ambiente:
+      NETBOX_URL: "http://10.10.10.1:8000/"   # NetBox no notebook (virbr1)
+      TRANSPORT: http
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      VERIFY_SSL: "false"                     # HTTP sem TLS na rede do lab: não há certificado
+      LOG_LEVEL: INFO
+      FASTMCP_SHOW_SERVER_BANNER: "false"     # a imagem usa FastMCP por dentro: sem banner no log
+      FASTMCP_CHECK_FOR_UPDATES: "off"        # e sem consultar o PyPI a cada início
+    segredos:                                 # do secrets/netbox-mcp.env, pelo run-mcp.sh
+      NETBOX_TOKEN: NETBOX_MCP_API_TOKEN      # token v2 do mcp-leitura (só view, sem escrita)
+      MCP_AUTH_TOKEN: NETBOX_MCP_AUTH_TOKEN   # o que o Claude Code apresenta
+
 mcp_runtime_ghcr_usuario: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_USER') }}"
 mcp_runtime_ghcr_token: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_TOKEN') }}"

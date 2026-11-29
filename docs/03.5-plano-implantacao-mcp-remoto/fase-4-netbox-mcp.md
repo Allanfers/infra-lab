@@ -40,6 +40,28 @@
 
 ---
 
+## Execução de 29/11/2026
+
+| Etapa | Resultado |
+|---|---|
+| Versão | `1.3.0` (20/11; a única com mais de 7 dias; corrige o tratamento de tokens, #198). `1.3.1` e `1.4.0` ficam para o próximo PR de versão. Digest `sha256:79298525676f…` |
+| Trivy na imagem | 0 HIGH/CRITICAL; Alpine 3.24, usuário `appuser`, 194 MB, FastMCP 3.4.10 por dentro |
+| NetBox na rede do lab | `10.10.10.1:8000` + `ALLOWED_HOSTS`; da `mcp01` sem token: `403`. **Sem firewall** (o `ufw` não filtra portas do Docker; decisão do usuário, ADR 0001 item 4) |
+| Usuário e token | **Mudança de escopo do usuário:** `mcp-full` (view/add/change/delete em todos os tipos), token v2 (ADR 0001 item 5). O primeiro token colado era do `lab` (o campo *User* do formulário vem com quem está logado): o teste de escrita criou uma tag `teste-mcp`, apagada em seguida. Conferir o dono com `GET /api/authentication-check/` |
+| Role | Perfis `fastmcp`/`generico`, `ambiente`, `segredos`, assert de segredo vazio, saúde por TCP. Compose e `.env` do `lab-hello` renderizados idênticos (`changed=0`) |
+| Deploy | `changed=4` (diretório, `.env`, compose, container); depois `changed=0`. Container `healthy` em `10.10.10.13:8101`, `read_only` sem ajuste, **~81 MiB** |
+| Banner e atualização | A imagem usa FastMCP: sem `FASTMCP_SHOW_SERVER_BANNER=false` e `FASTMCP_CHECK_FOR_UPDATES=off` ela imprime banner e consulta o PyPI a cada início. Acrescentados ao `ambiente` |
+| Contrato | `platform/mcp/netbox-mcp/contrato/tools.json`: `netbox_get_changelogs`, `netbox_get_object_by_id`, `netbox_get_objects`, `netbox_search_objects` (o prefixo `netbox_` resolve a inconsistência do README). `filters` é obrigatório no `netbox_get_objects` (pode ser `{}`) |
+| Chamada real | `netbox_get_objects` em `virtualization.virtualmachine`: `app01` .11, `db01` .12, `mcp01` .13, iguais ao OpenTofu. Sem token: saída 3 |
+| Varredura | `scripts/varrer-imagens-mcp.sh` + `mcp-imagens.yml` (PR em `role_mcp.yml`, segundas e manual) varrem **todas** as imagens do estado desejado, a nossa inclusive. No notebook: `mise run mcp:varredura` (credencial de leitura do GHCR só em memória) |
+| Cliente | `netbox-mcp01` no `.mcp.json`; `mise run mcp:claude` carrega os dois tokens de acesso e remove o do NetBox e o do GHCR |
+
+Diferenças do desenho: não há `compose.sh` nem `platform/mcp/scripts/scan.sh` (o servidor roda pela role; o script de varredura lê o `role_mcp.yml`); o workflow se chama `mcp-imagens.yml`.
+
+Pendente (do usuário): perguntas no Claude Code interativo (seção 4.8) e o exercício de injeção indireta (4.9).
+
+---
+
 ## 1. Objetivo e critérios de pronto
 
 ```

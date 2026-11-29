@@ -9,6 +9,21 @@
     - mcp_runtime_servidores | length > 0
     - not ansible_check_mode
 
+# Falha antes de tocar na VM se algum segredo não chegou ao ambiente (arquivo do sops faltando,
+# variável com outro nome): sem isso o .env sairia com o valor vazio e o servidor subiria aberto.
+- name: Segredos de cada servidor presentes no ambiente
+  ansible.builtin.assert:
+    # lookup/query de env leem o ambiente do notebook (quem roda o Ansible), não o da VM.
+    that: >-
+      query('ansible.builtin.env', *(item.segredos | default({'MCP_AUTH_TOKEN': item.token_env})).values())
+      | reject | list | length == 0
+    quiet: true
+    fail_msg: "{{ item.nome }}: segredo vazio; rode pelo iac/ansible/run-mcp.sh"
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+  when: not ansible_check_mode
+
 - name: Diretório de cada servidor
   ansible.builtin.file:
     path: "{{ mcp_runtime_raiz }}/{{ item.nome }}"
@@ -77,4 +92,18 @@
   loop: "{{ mcp_runtime_servidores }}"
   loop_control:
     label: "{{ item.nome }}"
-  when: not ansible_check_mode
+  when:
+    - not ansible_check_mode
+    - (item.perfil | default('fastmcp')) == 'fastmcp'
+
+- name: Porta aberta pela interface da rede do lab (servidores sem /health)
+  ansible.builtin.wait_for:
+    host: "{{ ansible_facts['default_ipv4']['address'] }}"
+    port: "{{ item.porta }}"
+    timeout: 30
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+  when:
+    - not ansible_check_mode
+    - (item.perfil | default('fastmcp')) != 'fastmcp'
