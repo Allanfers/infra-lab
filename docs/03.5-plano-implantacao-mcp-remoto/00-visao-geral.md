@@ -142,7 +142,7 @@ A RAM é a restrição do lab. Valores de container **não foram medidos**; meç
 |---|---|---|
 | `lab-hello` (container Python) | limite configurado em 256 MiB | ~79 MiB ocioso (10/11/2026, `docker stats`); ~85 MiB na `mcp01` (20/11/2026), com a VM em ~480 MiB livres de 961 MiB |
 | VM `mcp01` | 1 GiB alocado | — |
-| `netbox-mcp` | limite configurado em 256 MiB | ~81 MiB na `mcp01` (29/11/2026) |
+| `netbox-mcp` | limite configurado em 256 MiB | ~81 MiB na `mcp01` (29/11/2026, 1.3.0); ~94 MiB no teste local da 1.5.0 (05/12/2026) |
 | ToolHive (`thv` + proxy) | desconhecido | — |
 | Caddy na `mcp01` | desconhecido | — |
 

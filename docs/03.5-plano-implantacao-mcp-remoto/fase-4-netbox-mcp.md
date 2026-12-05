@@ -60,6 +60,20 @@ Diferenças do desenho: não há `compose.sh` nem `platform/mcp/scripts/scan.sh`
 
 Pendente (do usuário): perguntas no Claude Code interativo (seção 4.8) e o exercício de injeção indireta (4.9).
 
+## Atualização para 1.5.0 (05/12/2026)
+
+| Etapa | Resultado |
+|---|---|
+| Pedido | PR para a `1.4.0` (25/11, já fora da espera de 7 dias) |
+| Changelog | `1.3.1`: dependências e Dockerfile novo (imagem do uv, só o venv no estágio final). `1.4.0`: tipos, CI, suporte a Python 3.15. `1.5.0`: FastMCP `>=4.2.6`, tool nova `netbox_get_available_prefixes`. Nenhuma variável de ambiente mudou |
+| Trivy (base de hoje) | `1.3.0` **em produção** e `1.4.0`: 7 HIGH corrigíveis na base Alpine (busybox CVE-2026-140044; OpenSSL CVE-2026-107494 e CVE-2026-124709). `1.5.0` (Alpine 3.24.4 atualizado): **0**. Em 29/11 a `1.3.0` tinha 0: as CVEs foram publicadas depois, e a varredura agendada de 30/11 ainda passou |
+| Decisão | Pular a `1.4.0` (manteria as CVEs e o CI vermelho) e ir para a `1.5.0` com 3 dias, pela exceção de segurança do `docs/manuais/versoes-e-dependencias.md` (ADR 0001, item 8) |
+| Imagem | Usuário `10001:10001` (era `appuser`), Python 3.15.2. O compose não fixa `user:`, então nada muda na role |
+| Teste local | `docker run` com o endurecimento da `mcp01` (`read_only`, `tmpfs /tmp`, `cap_drop ALL`, `no-new-privileges`, 256 MiB), porta só em `127.0.0.1`, tokens falsos: porta aceita em ~10 s, sem token `401`, **~94 MiB** (eram ~81) |
+| Contrato | O smoke contra o contrato gravado **falhou**, como devia: a diferença é só a tool nova (adições, nenhuma remoção). `netbox_get_available_prefixes` é de leitura (prefixos livres sob um `parent_id`). Contrato regravado no mesmo PR |
+
+Com o `mcp-full`, uma tool nova é exatamente o caso que o ADR 0001 (item 5) pede para ler antes de liberar: esta não escreve.
+
 ---
 
 ## 1. Objetivo e critérios de pronto
@@ -424,11 +438,14 @@ Quando a varredura acusar uma vulnerabilidade corrigível:
 
 ### 4.11 Atualizar a versão do fornecedor
 
-1. Ler o changelog da versão nova.
-2. Novo digest com `docker buildx imagetools inspect`.
-3. Trocar tag e digest no `compose.yaml` num branch.
-4. `mise run mcp:netbox:up` e `mise run mcp:netbox:smoke`. Se o contrato mudou, ler o diff, regravar com `mise run mcp:netbox:contrato` e incluir o novo contrato no PR.
-5. PR → `mcp-terceiros` verde → merge.
+Procedimento real (usado em 05/12/2026; o desenho original falava em `compose.yaml` e `mcp:netbox:up`):
+
+1. Ler o changelog de **todas** as versões entre a atual e a nova (`gh release view vX -R netboxlabs/netbox-mcp-server`) e conferir a data (espera de 7 dias).
+2. Digest do índice com `docker buildx imagetools inspect <imagem>:<tag>`.
+3. Trivy na versão nova **e** na atual, com a base de hoje: `mise exec trivy -- trivy image --severity CRITICAL,HIGH --ignore-unfixed <imagem>@<digest>`.
+4. Subir a versão nova no notebook com o mesmo endurecimento da role (`docker run --read-only --tmpfs /tmp --cap-drop ALL ...`, porta em `127.0.0.1`, tokens falsos) e rodar o `smoke.sh` contra ela. Se o contrato mudou, ler o diff e regravar com `GRAVAR_CONTRATO=1`.
+5. Num branch, trocar tag e digest no `role_mcp.yml`; PR → `mcp-imagens` verde → merge.
+6. `git pull`, `mise run mcp:deploy` e `mise run mcp:netbox:smoke` (contrato e chamada real contra a `mcp01`).
 
 ---
 

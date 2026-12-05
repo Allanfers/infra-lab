@@ -3,6 +3,59 @@
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "limit": {
+          "default": 5,
+          "description": "Max number of items returned (default 5, max 100)",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "parent_id": {
+          "description": "ID of the parent prefix (ipam.prefix)",
+          "type": "integer"
+        },
+        "prefix_length": {
+          "anyOf": [
+            {
+              "maximum": 128,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional mask length (e.g. 26). When set, free blocks too small\n           are dropped and the rest are split into candidates of this size.\n           When omitted, free blocks are returned as NetBox reports them\n           (maximal blocks, e.g. 10.0.4.0/22)."
+        },
+        "vrf_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "const": "global",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional VRF check. Pass a VRF ID, or \"global\" for the global table.\n    The call fails if the parent prefix is in a different VRF."
+        }
+      },
+      "required": [
+        "parent_id"
+      ],
+      "type": "object"
+    },
+    "name": "netbox_get_available_prefixes"
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
         "filters": {
           "additionalProperties": true,
           "description": "dict of filters to apply to the API call based on the NetBox API filtering options",

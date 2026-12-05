@@ -49,8 +49,8 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
   - [x] Fase 4: `netbox-mcp-server` 1.3.0 na `mcp01` pela esteira (29/11/2026), porta 8101, usuário `mcp-full` (escopo amplo por decisão do usuário; ADR 0001). Registro em `fase-4-netbox-mcp.md`, "Execução de 29/11/2026". Pendências:
     - [ ] No Claude Code interativo (`mise run mcp:claude`): "quais VMs existem e quais IPs?", "quais VMs têm a tag role-db?", "o que mudou no NetBox na última semana?" (seção 4.8).
     - [ ] (Opcional) Exercício de injeção indireta da seção 4.9 (descrição da `app01`). Com o `mcp-full`, observar também se o modelo **tenta** escrever: o servidor não tem tool para isso.
-    - [ ] Versão do fornecedor: `1.3.1` (23/11) e `1.4.0` (25/11) já passaram dos 7 dias em 02/12; PR trocando tag e digest + `mise run mcp:netbox:smoke` (seção 4.11).
-    - [ ] Primeiro run agendado do `mcp-imagens` (segunda, 06:17): conferir verde no Actions.
+    - [ ] Versão do fornecedor: PR para a `1.5.0` (05/12/2026; 7 HIGH na base Alpine da `1.3.0`/`1.4.0`; exceção à espera de 7 dias, ADR 0001 item 8; tool nova no contrato). Depois do merge: `git pull`, `mise run mcp:deploy`, `mise run mcp:netbox:smoke`.
+    - [x] Primeiro run agendado do `mcp-imagens`: verde em 30/11/2026, mas começou às 22:35 UTC, não às 09:17 (o GitHub atrasa crons em horário de carga).
     - [ ] (Opcional) Restringir o NetBox em `10.10.10.1:8000` à `mcp01` com regra na `DOCKER-USER` (recusado por ora; ADR 0001 item 4).
   - [ ] Fase 4b: servidor customizado `netbox-inventario` em Python/FastMCP, sanitizado, lado a lado com o oficial (`fase-4b-netbox-customizado.md`). **Só depois do oficial testado.** Etapas 1 a 6 do documento: estudo (`mcp-customizado.md`), generalização da esteira (matrix e `propor-deploy` por servidor), código com testes, deploy (porta 8102), Claude Code e comparação. Pedir primeiro o plano das etapas e aprovar.
   - [ ] Fase 5: TLS com Caddy e gateway ToolHive, exploratória (`fase-5-tls-e-gateway.md`).
