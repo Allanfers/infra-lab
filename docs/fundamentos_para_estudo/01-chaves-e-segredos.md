@@ -14,6 +14,7 @@
 7. Onde os segredos ficam em texto puro, apesar de tudo? → §8
 8. Como separar dev e prod no mesmo repositório? → §9
 9. De onde vieram o sops e o age, e qual o equivalente na AWS, na Azure e on-premises? → §10 e §11
+10. Do sops ao consumidor na mcp01: onde o segredo está aberto ou cifrado, em disco ou em memória, a cada passo? E o que muda com um cofre remoto (OpenBao)? → §12
 
 ---
 
@@ -318,6 +319,9 @@ O `xclip` não está instalado (`sudo apt install xclip`). Gerenciadores de áre
 | Configuração dos containers (`docker inspect`) | Senhas do NetBox e do MySQL | Root ou grupo `docker` (§6.1) |
 | `/proc/<pid>/environ` dos processos | Variáveis do `exec-env` enquanto o comando roda | Só o mesmo usuário (ou root) lê |
 | `/tmp`, durante `sops <arquivo>` | O arquivo decifrado inteiro | Apagado ao fechar o editor (§5) |
+| `/opt/mcp/<servidor>/.env` na `mcp01` | Tokens dos servidores MCP (gravados pelo Ansible) | Permissão 0600, root (§12) |
+| Configuração dos containers da `mcp01` (`docker inspect`) | Os mesmos tokens | Root ou grupo `docker` |
+| Rede do lab (`http://10.10.10.1:8000`) | Token de API do NetBox, no cabeçalho `Authorization` | Nenhuma: HTTP sem TLS (§12) |
 
 O que **não** está em texto puro: `secrets/` (sops), os backups (age), o state e os planos do OpenTofu (bloco `encryption`), o histórico do git.
 
@@ -373,3 +377,127 @@ Em produção, pessoas normalmente não usam senhas fixas de banco. Usam credenc
 - **Vault / OpenBao, motor de banco de dados**: o servidor cria um usuário no banco na hora do pedido, com prazo (por exemplo, 1 hora), e o remove ao vencer, executando as instruções configuradas (`DROP USER …`).
 
 No lab, o equivalente seria o OpenBao, numa fase futura.
+
+## 12. Do arquivo cifrado ao consumidor: onde o segredo está a cada passo
+
+> Escrito em 05/12/2026. Exemplo: o token de API que o `netbox-mcp` usa para acessar o NetBox (`NETBOX_MCP_API_TOKEN` em `secrets/netbox-mcp.env`, `NETBOX_TOKEN` dentro do container). Os passos com OpenBao (§12.5 e §12.6) descrevem a etapa futura (`../08-plano-implementacao-openbao.md`, fases 3 e 4) e ainda não existem no lab.
+
+### 12.1 Vocabulário
+
+| Termo | Significado |
+|---|---|
+| **Aberto** (texto puro) | Legível como está: `nbt_abc123…` |
+| **Cifrado** | Ilegível sem a chave certa: `ENC[AES256_GCM,data:…]` |
+| **Disco** | Arquivo; sobrevive ao reboot |
+| **Memória** | RAM de um processo; some quando o processo termina |
+| **Ambiente** (environ) | Lista de variáveis `NOME=valor` que cada processo recebe ao nascer, na memória dele, e que os processos filhos herdam |
+
+### 12.2 As peças de hoje
+
+| Peça | O que é | Forma | Onde fica |
+|---|---|---|---|
+| **Chave pública age** `age1j335…` | Metade do par que só **cifra** | Aberta (não é segredo) | `.sops.yaml`, disco, no git |
+| **Chave privada age** `AGE-SECRET-KEY-1…` | Metade do par que **decifra** o que a pública cifrou | **Aberta** | `~/.config/sops/age/keys.txt`, disco, permissão 600, fora do git |
+| **Chave de dados** | 256 bits aleatórios, uma por arquivo do sops. É ela que cifra os valores (§3) | Cifrada com a chave pública age | No rodapé do próprio arquivo (`sops_age__list_0__map_enc=`) |
+| **O token** | `nbt_…` | Cifrado com a chave de dados | `secrets/netbox-mcp.env`, disco, no git: `NETBOX_MCP_API_TOKEN=ENC[…]` |
+
+O nome da variável fica aberto no arquivo; só o valor é cifrado.
+
+### 12.3 Fluxo de hoje, passo a passo
+
+**Criação (uma vez)**
+
+| Passo | O que acontece | O token está… |
+|---|---|---|
+| 1 | O NetBox gera o token e mostra uma vez na tela | Aberto, na tela. O NetBox guarda no Postgres dele **só um hash** (tokens v2, calculado com o `API_TOKEN_PEPPER_1` do `netbox.env`) |
+| 2 | Você passa o token por pipe ao `sops` (§5) | Aberto, **na memória** do sops |
+| 3 | O sops sorteia uma chave de dados, cifra o token com ela e cifra a chave de dados com a **chave pública** | A chave de dados aberta existe só na memória do sops |
+| 4 | O sops grava `secrets/netbox-mcp.env` | **Cifrado, em disco.** O aberto nunca tocou o disco |
+| 5 | `git commit` | Cifrado no git e no GitHub |
+
+**Uso: `mise run mcp:deploy`**
+
+| Passo | Processo | O token está… |
+|---|---|---|
+| 6 | `mise` → `iac/ansible/run-mcp.sh` → `sops exec-env secrets/netbox-mcp.env …` | Cifrado em disco |
+| 7 | O sops lê o arquivo (cifrado) e o `keys.txt` (**chave privada**, aberta). Na memória: abre a chave de dados, confere o MAC e decifra o token | **Aberto na memória do sops** |
+| 8 | O sops cria um processo filho com `NETBOX_MCP_API_TOKEN=nbt_…` no ambiente. O filho cria outros (`run.sh`, outro `sops exec-env`, `uv`), até o `ansible-playbook` | **Aberto no ambiente** do Ansible (memória). Outro processo do mesmo usuário consegue ler em `/proc/<pid>/environ` |
+| 9 | O Ansible segue o `group_vars/role_mcp.yml` (`segredos: {NETBOX_TOKEN: NETBOX_MCP_API_TOKEN}`): o `env.j2` lê `lookup('ansible.builtin.env', 'NETBOX_MCP_API_TOKEN')`, que é o ambiente **do notebook**, e monta a linha `NETBOX_TOKEN=…` | Aberto, na memória do Ansible |
+| 10 | O Ansible envia o arquivo por SSH para a `mcp01` | **Cifrado em trânsito** pelo SSH |
+| 11 | Na `mcp01` é gravado `/opt/mcp/netbox-mcp/.env` com `NETBOX_TOKEN=nbt_…` | **Aberto em disco na `mcp01`.** Protegido só pela permissão 0600 do root, não por criptografia |
+| 12 | Os processos do notebook terminam | O token some da memória do notebook. Lá ele fica só cifrado, em `secrets/` |
+
+**No consumidor (`mcp01`)**
+
+| Passo | O que acontece | O token está… |
+|---|---|---|
+| 13 | `docker compose` lê o `.env` (`env_file: .env` no `compose.yaml`) e cria o container | O Docker grava o ambiente do container em `/var/lib/docker/containers/<id>/config.v2.json`: **aberto em disco**, visível no `docker inspect` |
+| 14 | O processo do `netbox-mcp` nasce com `NETBOX_TOKEN` no ambiente | **Aberto na memória** do container |
+| 15 | O `netbox-mcp` chama `http://10.10.10.1:8000` com `Authorization: Bearer nbt_…` | **Aberto na rede**, porque a URL é HTTP, sem TLS |
+| 16 | O NetBox calcula o hash do token recebido e compara com o hash guardado | O NetBox não guarda o token aberto |
+
+Duas consequências:
+- **O nome muda no caminho** (`NETBOX_MCP_API_TOKEN` → `NETBOX_TOKEN`): o nome no `secrets/` é organização do lab; o nome no container é o que o software espera ler. Quem traduz é o `group_vars`.
+- **Trocar o valor no `secrets/` não muda nada na `mcp01`** até o próximo `mise run mcp:deploy`: o `.env` de lá é uma cópia feita no deploy. Já um consumidor que roda no notebook (`mise run mcp:claude`, os smokes) decifra o arquivo a cada execução e pega o valor novo sozinho.
+
+### 12.4 Onde o token existe, em regime
+
+| Lugar | Forma | Duração |
+|---|---|---|
+| `secrets/netbox-mcp.env` (notebook, git) | Cifrado | Permanente |
+| `/opt/mcp/netbox-mcp/.env` (`mcp01`) | **Aberto**, 0600 | Até o próximo deploy |
+| `config.v2.json` do Docker (`mcp01`) | **Aberto**, root | Enquanto o container existir |
+| Memória do container | **Aberto** | Enquanto o container rodar |
+| Postgres do NetBox | Hash | Até revogar |
+
+### 12.5 Com cofre remoto (OpenBao), modo push
+
+O notebook busca o valor no cofre e o Ansible entrega à `mcp01`, como hoje. As peças que mudam:
+
+| Peça | Forma | Onde |
+|---|---|---|
+| Chave privada age | Não é usada para esse segredo | — |
+| **O token** | Cifrado pelo próprio cofre, com uma chave interna que nenhum cliente vê. O cofre só consegue usá-la depois do *unseal* | Disco do **servidor** do cofre |
+| **Seu token de sessão do cofre** (depois do `bao login`) | Aberto, com validade | Arquivo no seu home, gravado pelo CLI |
+| Transporte cliente ↔ cofre | Cifrado com TLS | Rede |
+
+O fluxo troca só os passos 1 a 7:
+
+| Passo | O que acontece | O token está… |
+|---|---|---|
+| 1 | O NetBox gera o token | Aberto, na tela |
+| 2 | `bao kv put -mount=lab mcp/netbox-mcp netbox_api_token=-` (o `-` lê o valor da entrada padrão) envia ao cofre por TLS | Aberto na memória do `bao`, cifrado na rede |
+| 3 | O cofre grava no disco dele, como versão 1 | **Cifrado, no servidor do cofre.** Nada em `secrets/` nem no git |
+| 6–7 | O wrapper roda `bao kv get` com o seu token de sessão; o cofre confere a policy e responde por TLS | **Aberto na memória** do wrapper |
+| 8–16 | **Iguais a hoje** | Aberto no ambiente do Ansible, no `.env` da `mcp01`, no Docker e no container |
+
+No Ansible, outra opção é o lookup `community.hashi_vault.vault_kv2_get` no lugar do `lookup('ansible.builtin.env')`, sem passar pelo wrapper.
+
+### 12.6 Com cofre remoto, modo pull
+
+A `mcp01` busca o valor sozinha, com um agente (`bao agent`). O Ansible instala o agente e entrega à VM uma identidade (AppRole), não o token. Peças novas na `mcp01`:
+
+| Peça | Forma | Onde |
+|---|---|---|
+| `role_id` | Identificador, quase público | Arquivo na `mcp01` |
+| `secret_id` | **Segredo**, aberto | Arquivo na `mcp01`, 0600, entregue uma vez pelo Ansible. É o "segredo zero": a credencial que dá acesso às outras, e que alguém precisa entregar (no lab, guardada no sops) |
+| Token de sessão do agente | Aberto, com validade curta | Memória do `bao agent` |
+
+| Passo | O que acontece | O token está… |
+|---|---|---|
+| 1–3 | Iguais ao push | Cifrado no cofre |
+| 6' | O `bao agent` na `mcp01` troca `role_id` + `secret_id` por um token de sessão | — |
+| 7' | O agente lê o segredo por TLS | Aberto na memória do agente |
+| 11' | O agente grava `/opt/mcp/netbox-mcp/.env` a partir de um template e roda `docker compose up -d` | **Aberto em disco**, 0600 |
+| 13–16 | Iguais a hoje | Aberto no Docker e no container |
+
+O notebook não toca mais no token. O agente relê o cofre de tempos em tempos: um valor trocado no cofre chega à `mcp01` sem `mcp:deploy`.
+
+No **Azure Key Vault** o desenho é o mesmo, com duas diferenças: o `secret_id` não existe, porque a `mcp01` se autentica com a identidade do Azure Arc, cuja chave o agente do Arc gera e guarda; e não há agente pronto para VM, então quem busca o segredo e grava o `.env` é um script com `az` (timer do systemd). Comparação geral em §11.
+
+### 12.7 Conclusões
+
+1. **A criptografia protege o armazenamento e o transporte, não o uso.** Em todos os modos, o consumidor termina com o token **aberto**: no `.env`, no Docker e na memória. O software precisa do valor aberto para enviá-lo ao NetBox.
+2. **O que muda entre sops e cofre** é onde fica a versão cifrada (git × servidor) e o que libera a leitura (chave privada em disco × login ou identidade com permissão).
+3. **O consumidor não muda.** Nos três modos, o contrato é o mesmo: a variável `NETBOX_TOKEN` existe no ambiente do container.
+4. **Pontos de texto puro do lab hoje** (§8): a chave privada age, o `.env` da `mcp01`, o `config.v2.json` do Docker e o tráfego HTTP para o NetBox. O cofre elimina só o primeiro, e mesmo assim o troca por outra credencial: o seu login ou o `secret_id`.
