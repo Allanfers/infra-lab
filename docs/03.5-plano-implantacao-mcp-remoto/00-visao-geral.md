@@ -77,6 +77,7 @@ Execução no lab: a fase 1 foi executada em 09–15/11/2026, incluindo Docker b
 | `127.0.0.1:8100` | notebook | `lab-hello` local | 1 |
 | `10.10.10.13:8100` | `mcp01` | `lab-hello` implantado | 3 |
 | `10.10.10.13:8101` | `mcp01` | `netbox-mcp` | 4 |
+| `10.10.10.13:8102` | `mcp01` | `netbox-inventario` (customizado) | 4b |
 | `10.10.10.1:8000` | notebook (virbr1) | NetBox para a `mcp01` | 4 |
 | `127.0.0.1:8110` | notebook | proxy do ToolHive | 5 |
 | `10.10.10.13:443` | `mcp01` | Caddy (TLS) | 5 |
@@ -90,6 +91,7 @@ infra-lab/
 ├── apps/mcp-servers/                     ← CÓDIGO (fases 1 e 2)
 │   ├── README.md
 │   ├── scripts/smoke.sh                  # fumaça + contrato (Inspector CLI)
+│   ├── netbox-inventario/                # servidor customizado do NetBox (fase 4b)
 │   └── lab-hello/
 │       ├── pyproject.toml, uv.lock
 │       ├── src/server.py
@@ -143,6 +145,7 @@ A RAM é a restrição do lab. Valores de container **não foram medidos**; meç
 | `lab-hello` (container Python) | limite configurado em 256 MiB | ~79 MiB ocioso (10/11/2026, `docker stats`); ~85 MiB na `mcp01` (20/11/2026), com a VM em ~480 MiB livres de 961 MiB |
 | VM `mcp01` | 1 GiB alocado | — |
 | `netbox-mcp` | limite configurado em 256 MiB | ~81 MiB na `mcp01` (29/11/2026, 1.3.0); ~94 MiB no teste local da 1.5.0 (05/12/2026) |
+| `netbox-inventario` | limite configurado em 256 MiB | ~96 MiB no teste local (05/12/2026) |
 | ToolHive (`thv` + proxy) | desconhecido | — |
 | Caddy na `mcp01` | desconhecido | — |
 

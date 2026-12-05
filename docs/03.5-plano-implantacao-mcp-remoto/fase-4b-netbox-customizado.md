@@ -1,6 +1,6 @@
 # Fase 4b — Servidor MCP customizado do NetBox (`netbox-inventario`)
 
-> Segunda trilha da fase 4: um servidor escrito por você em Python/FastMCP que chama a API REST do NetBox e expõe só um recorte sanitizado, rodando na `mcp01` ao lado do servidor oficial para comparação. O foco é aprender o fluxo completo (documentação → desenho do recorte → código com testes → CI/CD → comparação), não só entregar. Plano de 22/11/2026; **nada implementado ainda**. Depende da fase 4 (oficial na `mcp01`).
+> Segunda trilha da fase 4: um servidor escrito por você em Python/FastMCP que chama a API REST do NetBox e expõe só um recorte sanitizado, rodando na `mcp01` ao lado do servidor oficial para comparação. O foco é aprender o fluxo completo (documentação → desenho do recorte → código com testes → CI/CD → comparação), não só entregar. Plano de 22/11/2026; etapas 2 a 5 executadas em 05/12/2026 (registro na seção 8). Depende da fase 4 (oficial na `mcp01`).
 
 ---
 
@@ -113,3 +113,17 @@ Os mesmos da fase 4: usuário `mcp-leitura` (só View) e token sem escrita no Ne
 ## 7. Fontes
 
 A preencher na etapa 1. Já consultados em 22/11/2026: tags do `netboxlabs/netbox-mcp-server` no Docker Hub; `tools/list` e código do servidor oficial **ainda não** lidos.
+
+## 8. Execução de 05/12/2026
+
+Pedido do usuário: "quero ter logo os dois MCPs rodando para observar". Etapas 2 a 5 feitas em dois PRs; a etapa 1 (documento de estudo) e a 6 (comparação) ficam para depois, com os dois servidores no ar.
+
+| Etapa | Resultado |
+|---|---|
+| 2. Esteira (PR #41) | Job `detectar` monta a matriz com os servidores alterados (todos se mudar o workflow ou `apps/mcp-servers/scripts/`); fumaça de cada um em `apps/mcp-servers/<servidor>/ci.json`. `propor-deploy` em matriz: digest lido do GHCR pela tag `sha-<commit>` (conferido: igual ao do `docker push`), branch `deploy/<servidor>-<sha12>`, dispara `ci.yml` **e** `mcp-imagens.yml` no PR do bot. Servidor fora do `role_mcp.yml`: só aviso no resumo (foi o que aconteceu no primeiro push). Em vez de `yq`, continua o `sed` pelo nome da imagem: o nome já é único por servidor e o `yq -i` reformataria o arquivo |
+| 3. Servidor (PR #41) | `netbox-inventario` 0.1.0: `listar_vms(papel?)`, `obter_vm(nome)`, `listar_ips(prefixo?)`, `listar_tags()`, todas `readOnlyHint`. HTTP só com `urllib` (o FastMCP 4.1.5 não traz `httpx`): nenhuma dependência nova. Só GET em 3 caminhos fixos; paginação por offset, nunca segue o `next` da resposta. Saída por modelos Pydantic; `description`, `comments`, `custom_fields` e `config_context` nunca saem; nome de VM/tag fora de `[A-Za-z0-9._-]` vira `[removido: fora do padrão]` (nome de VM é texto livre no NetBox, outro canal de injeção). 24 testes com NetBox simulado. Imagem: 0 HIGH/CRITICAL, ~96 MiB |
+| Achados da API (NetBox 4.6.5) | `memory` e `disk` em MB (`disk: 10240` = 10 GB); `vcpus` é decimal; `?tag=` com tag inexistente responde **400** (o servidor devolve lista vazia); `?parent=10.10.10.0/24` filtra IPs |
+| 4. Deploy (PR B) | Perfil `fastmcp` (o servidor é nosso: `/health`, proteção Host/Origin), e o `ambiente` passou a valer nos dois perfis (o `netbox-mcp` renderiza igual). Segredos: `MCP_AUTH_TOKEN` ← `NETBOX_INVENTARIO_AUTH_TOKEN` (novo, gerado com `openssl rand -hex 32 \| sops set --value-stdin`, nunca exibido) e `NETBOX_API_TOKEN` ← `NETBOX_MCP_API_TOKEN` (o mesmo `mcp-full` do oficial) |
+| 5. Claude Code | `netbox-inventario-mcp01` no `.mcp.json` (editado à mão); `mise run mcp:claude` já carrega o token novo. Task `mcp:inventario:smoke` |
+
+Diferenças do plano: o usuário do NetBox é o `mcp-full` (ADR 0001, item 5), não o `mcp-leitura`; a variável do token da API no container é `NETBOX_API_TOKEN`.

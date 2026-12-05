@@ -169,6 +169,11 @@ description = "Compara o netbox-mcp da mcp01 com o contrato gravado (mostra o qu
 env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "netbox_get_objects", SMOKE_ARGS = '{"object_type":"virtualization.virtualmachine","filters":{},"fields":["name"],"limit":5}' }
 run = "sops exec-env secrets/netbox-mcp.env 'MCP_AUTH_TOKEN=$NETBOX_MCP_AUTH_TOKEN apps/mcp-servers/scripts/smoke.sh http://10.10.10.13:8101/mcp platform/mcp/netbox-mcp/contrato/tools.json'"
 
+[tasks."mcp:inventario:smoke"]
+description = "Compara o netbox-inventario da mcp01 com o contrato e lista as VMs pelo NetBox"
+env = { INSPECTOR_VERSION = "2.13.0", SMOKE_TOOL = "listar_vms", SMOKE_ARGS = "{}" }
+run = "sops exec-env secrets/netbox-mcp.env 'MCP_AUTH_TOKEN=$NETBOX_INVENTARIO_AUTH_TOKEN apps/mcp-servers/scripts/smoke.sh http://10.10.10.13:8102/mcp apps/mcp-servers/netbox-inventario/contrato/tools.json'"
+
 [tasks."mcp:varredura"]
 description = "Trivy em todas as imagens do role_mcp.yml (credencial de leitura do GHCR só em memória)"
 run = "sops exec-env secrets/mcp.env 'TRIVY_USERNAME=$GHCR_PULL_USER TRIVY_PASSWORD=$GHCR_PULL_TOKEN scripts/varrer-imagens-mcp.sh'"
