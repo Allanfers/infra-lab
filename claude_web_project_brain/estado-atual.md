@@ -1,7 +1,7 @@
 # Estado atual
 
 > Onde estou no lab. Atualizado ao fim de cada sessão de trabalho no Claude Code.
-> Última atualização: 20/11/2026 (fim da sessão). Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
+> Última atualização: 05/12/2026. Fonte completa: `PROXIMOS-PASSOS.md` no repositório.
 
 ## Concluído
 
@@ -23,6 +23,7 @@
 - Fase 2: testes, contrato, Trivy e publicação no GHCR — **concluída** em 17/11/2026 (PR #25): testes unitários em memória, workflow `mcp-servers` (testes → build → Trivy → fumaça/contrato → publicação na `main` da mesma imagem testada), imagem em dois estágios com 0 achados HIGH/CRITICAL (265 MB), Python 3.14.10, `act` configurado, tasks `mcp:hello:test` e `mcp:hello:ci`.
 - Fase 3: VM `mcp01` e deploy por digest — **concluída** em 20/11/2026 (PRs #27 e #28): `mcp01` (`10.10.10.13`, grupo `role_mcp`), role `mcp_runtime` (Docker + `lab-hello` por digest, token em `secrets/mcp.env`), tasks `mcp:deploy`, `mcp:deploy:check`, `mcp:mcp01:smoke`, `mcp:claude`; idempotência, testes com/sem token, drift e Claude Code conferidos. **Entrega contínua**: após publicar na `main`, o CI abre o PR que troca o digest; o merge e o `mise run mcp:deploy` são humanos (ADR 0001). Corrigido junto: reboot do notebook não recria mais as VMs (ISO do cloud-init em `/tmp`).
 - Fase 4 concluída em 29/11/2026: `netbox-mcp-server` 1.3.0 roda na `mcp01` (`10.10.10.13:8101`), entregue pela role `mcp_runtime` (agora com perfis `fastmcp`/`generico`) e `mise run mcp:deploy`. O NetBox publica também em `10.10.10.1:8000`, sem filtro por IP. Usuário do NetBox: **`mcp-full`** (escopo amplo, decisão do usuário; o servidor só tem 4 tools de leitura). Varredura semanal de todas as imagens implantadas (`mcp-imagens.yml`). Registro em `fase-4-netbox-mcp.md`; decisões no ADR 0001 (itens 4–7). Pendente: perguntas no Claude Code interativo.
+- Em 05/12/2026: PR de versão do `netbox-mcp` para a **1.5.0** (a 1.3.0 em produção e a 1.4.0 têm 7 HIGH na base Alpine; exceção de segurança à espera de 7 dias, ADR 0001 item 8). A versão traz a tool `netbox_get_available_prefixes` (leitura), que o smoke acusou contra o contrato; contrato regravado.
 - Fase 4b: servidor customizado `netbox-inventario` (Python/FastMCP, saída sanitizada, porta 8102) ao lado do oficial, para comparar — planejada em `fase-4b-netbox-customizado.md`; só depois do oficial testado.
 - Fase 5: TLS com Caddy e gateway ToolHive (exploratória) — não iniciada.
 - Primeiro ciclo da esteira feito em 20/11/2026: o CI publicou a imagem e abriu o PR de deploy #29; o usuário fez o merge e o `mise run mcp:deploy` (git = VM, smoke OK).
