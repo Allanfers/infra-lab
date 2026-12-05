@@ -17,11 +17,10 @@ services:
       FASTMCP_CHECK_FOR_UPDATES: "off"
       FASTMCP_HTTP_HOST_ORIGIN_PROTECTION: "true"
       FASTMCP_HTTP_ALLOWED_HOSTS: '["{{ ip }}:{{ item.porta }}"]'
-{% else %}
+{% endif %}
 {% for nome, valor in (item.ambiente | default({})).items() %}
       {{ nome }}: "{{ valor }}"
 {% endfor %}
-{% endif %}
     read_only: true
     tmpfs:
       - /tmp

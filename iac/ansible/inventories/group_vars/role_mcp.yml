@@ -27,5 +27,17 @@ mcp_runtime_servidores:
       NETBOX_TOKEN: NETBOX_MCP_API_TOKEN      # token v2 do mcp-full (escopo amplo; ADR 0001, item 5)
       MCP_AUTH_TOKEN: NETBOX_MCP_AUTH_TOKEN   # o que o Claude Code apresenta
 
+  # Servidor customizado (fase 4b): construído pelo CI como o lab-hello; o bot troca o digest.
+  # Mesmo NetBox e mesmo token de API do oficial (o que se compara é o código); token de
+  # acesso próprio, para um vazamento não liberar o outro.
+  - nome: netbox-inventario
+    imagem: ghcr.io/allanfers/mcp-netbox-inventario@sha256:c782831fc0e518a15ab8c357ac717ccc422aa82d880dd406ca0104bcbef9cf86
+    porta: 8102
+    ambiente:
+      NETBOX_URL: "http://10.10.10.1:8000/"
+    segredos:
+      MCP_AUTH_TOKEN: NETBOX_INVENTARIO_AUTH_TOKEN
+      NETBOX_API_TOKEN: NETBOX_MCP_API_TOKEN
+
 mcp_runtime_ghcr_usuario: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_USER') }}"
 mcp_runtime_ghcr_token: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_TOKEN') }}"

@@ -17,6 +17,13 @@
       "headers": {
         "Authorization": "Bearer ${NETBOX_MCP_AUTH_TOKEN:-sem-token-inicie-com-mise-run-mcp-claude}"
       }
+    },
+    "netbox-inventario-mcp01": {
+      "type": "http",
+      "url": "http://10.10.10.13:8102/mcp",
+      "headers": {
+        "Authorization": "Bearer ${NETBOX_INVENTARIO_AUTH_TOKEN:-sem-token-inicie-com-mise-run-mcp-claude}"
+      }
     }
   }
 }
