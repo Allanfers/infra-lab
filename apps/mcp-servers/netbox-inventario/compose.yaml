@@ -1,0 +1,36 @@
+# Só desenvolvimento local. Na mcp01 quem sobe o container é o Ansible (role mcp_runtime).
+# Sem NETBOX_URL/NETBOX_API_TOKEN o servidor sobe e lista as tools; as chamadas falham com
+# mensagem clara. Para consultar o NetBox do notebook, rode com o token só em memória:
+#   sops exec-env secrets/netbox-mcp.env \
+#     'NETBOX_API_TOKEN=$NETBOX_MCP_API_TOKEN docker compose -f apps/mcp-servers/netbox-inventario/compose.yaml up'
+services:
+  netbox-inventario:
+    build: .
+    image: mcp-netbox-inventario:dev
+    ports:
+      - "127.0.0.1:8102:8000"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8000"
+      NETBOX_URL: "http://host.docker.internal:8000/"
+      NETBOX_API_TOKEN: "${NETBOX_API_TOKEN:-}"
+      FASTMCP_SHOW_SERVER_BANNER: "false"
+      FASTMCP_CHECK_FOR_UPDATES: "off"
+      FASTMCP_HTTP_HOST_ORIGIN_PROTECTION: "true"
+      FASTMCP_HTTP_ALLOWED_HOSTS: '["127.0.0.1:8102","localhost:8102"]'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - "no-new-privileges:true"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+      start_interval: 1s
