@@ -1,7 +1,10 @@
 # CI dos servidores MCP próprios (apps/mcp-servers/). Separado do ci.yml de infraestrutura:
 # só roda quando algo em apps/mcp-servers/ muda. Plano: docs/03.5-plano-implantacao-mcp-remoto/
-# fases 2 e 3. Na main, publica no GHCR exatamente a imagem que passou nos testes e abre o PR
+# fases 2, 3 e 4b. Na main, publica no GHCR exatamente a imagem que passou nos testes e abre o PR
 # que troca o digest no group_vars (entrega contínua: o deploy é o merge + mise run mcp:deploy).
+# Vários servidores: cada pasta apps/mcp-servers/<servidor>/ com Dockerfile é um servidor; o job
+# detectar monta a matriz só com os que mudaram (todos, se mudou o workflow ou os scripts comuns).
+# Configuração da fumaça de cada um: apps/mcp-servers/<servidor>/ci.json.
 name: mcp-servers
 
 on:
@@ -27,14 +30,57 @@ env:
   INSPECTOR_VERSION: "2.13.0"   # mesma das tasks mcp:* do mise.toml
 
 jobs:
+  detectar:
+    name: detectar servidores alterados
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matriz: ${{ steps.matriz.outputs.matriz }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # precisa do commit base para o git diff
+
+      - name: Montar a matriz
+        id: matriz
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          todos=""
+          for d in apps/mcp-servers/*/; do
+            [[ -f "$d/Dockerfile" ]] && todos+="$(basename "$d") "
+          done
+          if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            selecionados="$todos"   # sem base conhecida (primeiro push, histórico reescrito)
+          else
+            mudou="$(git diff --name-only "$BASE" HEAD)"
+            if grep -qE '^(\.github/workflows/mcp-servers\.yml|apps/mcp-servers/scripts/)' <<<"$mudou"; then
+              selecionados="$todos"
+            else
+              selecionados=""
+              for s in $todos; do
+                if grep -q "^apps/mcp-servers/$s/" <<<"$mudou"; then selecionados+="$s "; fi
+              done
+            fi
+          fi
+          matriz="$(for s in $selecionados; do
+            jq -c --arg s "$s" '{servidor: $s, smoke_tool, smoke_args: (.smoke_args | tojson)}' \
+              "apps/mcp-servers/$s/ci.json"
+          done | jq -sc .)"
+          echo "matriz=$matriz" >> "$GITHUB_OUTPUT"
+          echo "Servidores nesta execução: \`${selecionados:-nenhum}\`" >> "$GITHUB_STEP_SUMMARY"
+
   testar:
     name: testes (${{ matrix.servidor }})
+    needs: detectar
+    if: needs.detectar.outputs.matriz != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        servidor: [lab-hello]
+        include: ${{ fromJSON(needs.detectar.outputs.matriz) }}
     defaults:
       run:
         working-directory: apps/mcp-servers/${{ matrix.servidor }}
@@ -56,21 +102,16 @@ jobs:
 
   imagem:
     name: imagem (${{ matrix.servidor }})
-    needs: testar
+    needs: [detectar, testar]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
       packages: write   # só este job publica no GHCR
-    outputs:
-      ref: ${{ steps.publicar.outputs.ref }}   # um servidor na matriz; com vários, usar artefatos
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - servidor: lab-hello
-            smoke_tool: eco
-            smoke_args: '{"texto":"fumaca"}'
+        include: ${{ fromJSON(needs.detectar.outputs.matriz) }}
     env:
       DIR: apps/mcp-servers/${{ matrix.servidor }}
       IMAGEM: ghcr.io/allanfers/mcp-${{ matrix.servidor }}
@@ -124,7 +165,6 @@ jobs:
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 
       - name: Publicar a imagem testada
-        id: publicar
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SERVIDOR: ${{ matrix.servidor }}
@@ -144,20 +184,25 @@ jobs:
             echo "$ref"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
   propor-deploy:
-    name: propor deploy (PR de digest)
-    needs: imagem
+    name: propor deploy (${{ matrix.servidor }})
+    needs: [detectar, imagem]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write        # empurrar o branch deploy/...
       pull-requests: write   # abrir o PR
-      actions: write         # disparar o ci.yml no branch (workflow_dispatch)
+      actions: write         # disparar os workflows no branch (workflow_dispatch)
+      packages: read         # ler o digest da imagem publicada
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.detectar.outputs.matriz) }}
     env:
-      REF: ${{ needs.imagem.outputs.ref }}
+      SERVIDOR: ${{ matrix.servidor }}
+      IMAGEM: ghcr.io/allanfers/mcp-${{ matrix.servidor }}
       ARQUIVO: iac/ansible/inventories/group_vars/role_mcp.yml
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -165,23 +210,40 @@ jobs:
         with:
           persist-credentials: true   # este job precisa do token para o git push
 
+      # Cada perna da matriz publica uma imagem; o digest é lido do registry pela tag sha-<commit>
+      # (outputs de job com matriz não distinguem as pernas).
+      - name: Digest da imagem publicada
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          digest="$(docker buildx imagetools inspect "$IMAGEM:sha-${GITHUB_SHA::12}" \
+            --format '{{json .Manifest}}' | jq -r .digest)"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "REF=$IMAGEM@$digest" >> "$GITHUB_ENV"
+
       - name: Abrir PR trocando o digest
         run: |
-          imagem="${REF%@*}"   # ghcr.io/allanfers/mcp-lab-hello
-          sed -i -E "s#${imagem}@sha256:[0-9a-f]{64}#${REF}#" "$ARQUIVO"
+          if ! grep -q "${IMAGEM}@sha256:" "$ARQUIVO"; then
+            echo "$SERVIDOR ainda não está no $ARQUIVO: adicione o item à mão com $REF" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          sed -i -E "s#${IMAGEM}@sha256:[0-9a-f]{64}#${REF}#" "$ARQUIVO"
           if git diff --quiet; then
             echo "O group_vars já aponta para $REF" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           curto="${GITHUB_SHA::12}"
-          ramo="deploy/lab-hello-${curto}"
+          ramo="deploy/${SERVIDOR}-${curto}"
           git switch -c "$ramo"
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -am "deploy(mcp): lab-hello ${curto}"
+              commit -am "deploy(mcp): ${SERVIDOR} ${curto}"
           git push origin "$ramo"
           url="$(gh pr create --base main --head "$ramo" \
-            --title "deploy(mcp): lab-hello ${curto}" \
+            --title "deploy(mcp): ${SERVIDOR} ${curto}" \
             --body "Imagem testada e publicada pelo workflow mcp-servers a partir de ${GITHUB_SHA}:
 
           \`${REF}\`
@@ -190,4 +252,5 @@ jobs:
           Rollback: \`git revert\` deste commit + \`mise run mcp:deploy\`.")"
           # PR aberto com o GITHUB_TOKEN não dispara outros workflows; workflow_dispatch dispara.
           gh workflow run ci.yml --ref "$ramo"
+          gh workflow run mcp-imagens.yml --ref "$ramo"
           echo "PR de deploy: $url" | tee -a "$GITHUB_STEP_SUMMARY"
