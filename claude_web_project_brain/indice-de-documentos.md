@@ -15,6 +15,7 @@
 | `05-duvidas.md` | Dúvidas respondidas: git, segredos, Docker com `mise run`, VMs e cloud-init | 1, 2, 7, 8 |
 | `06-plano-implementacao-banco-de-dados.md` | Plano do inventário próprio no MySQL: decisões D1–D8, fases 0 a 3 | 6 |
 | `07-plano-implementacao-rede-arista.md` | Plano dos switches Arista cEOS (ceos1, ceos2) via containerlab, com app01 e db01 atrás deles: objetivo, decisões DR1–DR17, fases 0 a 3 | 2, 4, 5 |
+| `08-plano-implementacao-openbao.md` | Plano do cofre de segredos OpenBao na VM `bao01`: decisões D1–D8; fases 1 (no ar, TLS, unseal), 2 (policies, auth, backup), 3 (push), 4 (pull com agente na `mcp01`), 5 e 6 opcionais (credencial dinâmica, state do OpenTofu) | 7 |
 
 ## Estudo (`docs/fundamentos_para_estudo/`, no conhecimento do projeto)
 

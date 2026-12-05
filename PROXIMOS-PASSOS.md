@@ -70,6 +70,14 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 
 - [ ] **Estudar testes de software** (para depois): perguntas em aberto e plano em `docs/fundamentos_para_estudo/ci-cd/testes-de-software.md`; aplicar primeiro ao inventário próprio (`docs/06-plano-implementacao-banco-de-dados.md`).
 
+- [ ] **OpenBao: cofre de segredos** (`docs/08-plano-implementacao-openbao.md`), uma fase por branch e PR. Conceitos em `docs/fundamentos_para_estudo/01-chaves-e-segredos.md` §11 e §12:
+  - [ ] Fase 0: estudo, versão e decisões D1, D2 e D7.
+  - [ ] Fase 1: VM `bao01`, CA do lab e TLS, role `openbao`, init e unseal.
+  - [ ] Fase 2: auditoria, KV, policies, userpass, revogar o root, OpenTofu (`envs/bao`) e backup.
+  - [ ] Fase 3: tokens do MCP no cofre, modo push, rotação e saída do sops.
+  - [ ] Fase 4: AppRole e agente na `mcp01`, modo pull.
+  - [ ] Fases 5 e 6 (opcionais): credencial dinâmica no MySQL; state do OpenTofu pelo Transit.
+
 - [ ] **Rede Arista** (`docs/07-rede-arista/`, plano em `docs/07-plano-implementacao-rede-arista.md`), uma fase por branch e PR:
   - [ ] Fase 0: containerlab, imagem cEOS e medições (`fase-0-preparacao.md`).
   - [ ] Fase 1: redes de dados e segunda NIC das VMs (`fase-1-redes-de-dados.md`).
