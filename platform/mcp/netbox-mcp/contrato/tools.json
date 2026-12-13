@@ -1,0 +1,228 @@
+[
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": 5,
+          "description": "Max number of items returned (default 5, max 100)",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "parent_id": {
+          "description": "ID of the parent prefix (ipam.prefix)",
+          "type": "integer"
+        },
+        "prefix_length": {
+          "anyOf": [
+            {
+              "maximum": 128,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional mask length (e.g. 26). When set, free blocks too small\n           are dropped and the rest are split into candidates of this size.\n           When omitted, free blocks are returned as NetBox reports them\n           (maximal blocks, e.g. 10.0.4.0/22)."
+        },
+        "vrf_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "const": "global",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional VRF check. Pass a VRF ID, or \"global\" for the global table.\n    The call fails if the parent prefix is in a different VRF."
+        }
+      },
+      "required": [
+        "parent_id"
+      ],
+      "type": "object"
+    },
+    "name": "netbox_get_available_prefixes"
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "additionalProperties": true,
+          "description": "dict of filters to apply to the API call based on the NetBox API filtering options",
+          "type": "object"
+        }
+      },
+      "required": [
+        "filters"
+      ],
+      "type": "object"
+    },
+    "name": "netbox_get_changelogs"
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "brief": {
+          "default": false,
+          "description": "returns only a minimal representation of the object in the response.\n   This is useful when you need only a summary of the object without any related data.",
+          "type": "boolean"
+        },
+        "fields": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional list of specific fields to return\n    **IMPORTANT: ALWAYS USE THIS PARAMETER TO MINIMIZE TOKEN USAGE**\n    Field filtering reduces response payload by 80-90% and is critical for performance.\n\n    - None or [] = returns all fields (NOT RECOMMENDED - use only when you need complete objects)\n    - ['id', 'name'] = returns only specified fields (RECOMMENDED)\n\n    Examples:\n    - For basic info: ['id', 'name', 'status']\n    - For devices: ['id', 'name', 'status', 'site']\n    - For IP addresses: ['address', 'dns_name', 'vrf', 'status']\n\n    Uses NetBox's native field filtering via ?fields= parameter.\n    **Always specify only the fields you actually need.**"
+        },
+        "object_id": {
+          "description": "The numeric ID of the object",
+          "type": "integer"
+        },
+        "object_type": {
+          "description": "String representing the NetBox object type (e.g. \"dcim.device\", \"ipam.ipaddress\")",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_type",
+        "object_id"
+      ],
+      "type": "object"
+    },
+    "name": "netbox_get_object_by_id"
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "brief": {
+          "default": false,
+          "type": "boolean"
+        },
+        "fields": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "filters": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ordering": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "object_type",
+        "filters"
+      ],
+      "type": "object"
+    },
+    "name": "netbox_get_objects"
+  },
+  {
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "object_types": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "netbox_search_objects"
+  }
+]

@@ -1,0 +1,109 @@
+---
+- name: Login no GHCR (credencial só de leitura)
+  ansible.builtin.command:
+    cmd: docker login ghcr.io --username {{ mcp_runtime_ghcr_usuario }} --password-stdin
+    stdin: "{{ mcp_runtime_ghcr_token }}"
+  changed_when: false
+  no_log: true
+  when:
+    - mcp_runtime_servidores | length > 0
+    - not ansible_check_mode
+
+# Falha antes de tocar na VM se algum segredo não chegou ao ambiente (arquivo do sops faltando,
+# variável com outro nome): sem isso o .env sairia com o valor vazio e o servidor subiria aberto.
+- name: Segredos de cada servidor presentes no ambiente
+  ansible.builtin.assert:
+    # lookup/query de env leem o ambiente do notebook (quem roda o Ansible), não o da VM.
+    that: >-
+      query('ansible.builtin.env', *(item.segredos | default({'MCP_AUTH_TOKEN': item.token_env})).values())
+      | reject | list | length == 0
+    quiet: true
+    fail_msg: "{{ item.nome }}: segredo vazio; rode pelo iac/ansible/run-mcp.sh"
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+  when: not ansible_check_mode
+
+- name: Diretório de cada servidor
+  ansible.builtin.file:
+    path: "{{ mcp_runtime_raiz }}/{{ item.nome }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+
+- name: Arquivo de ambiente com o token (0600)
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ mcp_runtime_raiz }}/{{ item.nome }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+  no_log: true
+
+- name: Compose de cada servidor (contém o digest = estado desejado)
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ mcp_runtime_raiz }}/{{ item.nome }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0640"
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+
+# No --check do primeiro deploy o diretório ainda não existe (o check não cria nada):
+# o compose é pulado e o diretório acima já aparece como "changed".
+- name: Projeto do compose já existe na VM?
+  ansible.builtin.stat:
+    path: "{{ mcp_runtime_raiz }}/{{ item.nome }}/compose.yaml"
+  register: mcp_runtime_projetos
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+
+- name: Servidor no ar (docker compose up -d --wait)
+  community.docker.docker_compose_v2:
+    project_src: "{{ mcp_runtime_raiz }}/{{ item.item.nome }}"
+    state: present
+    pull: missing
+    wait: true
+    wait_timeout: 60
+    remove_orphans: true
+  loop: "{{ mcp_runtime_projetos.results }}"
+  loop_control:
+    label: "{{ item.item.nome }}"
+  when: item.stat.exists or not ansible_check_mode
+
+- name: Health check pela interface da rede do lab
+  ansible.builtin.uri:
+    url: "http://{{ ansible_facts['default_ipv4']['address'] }}:{{ item.porta }}/health"
+    status_code: 200
+  register: mcp_runtime_saude
+  retries: 10
+  delay: 2
+  until: mcp_runtime_saude.status == 200
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+  when:
+    - not ansible_check_mode
+    - (item.perfil | default('fastmcp')) == 'fastmcp'
+
+- name: Porta aberta pela interface da rede do lab (servidores sem /health)
+  ansible.builtin.wait_for:
+    host: "{{ ansible_facts['default_ipv4']['address'] }}"
+    port: "{{ item.porta }}"
+    timeout: 30
+  loop: "{{ mcp_runtime_servidores }}"
+  loop_control:
+    label: "{{ item.nome }}"
+  when:
+    - not ansible_check_mode
+    - (item.perfil | default('fastmcp')) != 'fastmcp'

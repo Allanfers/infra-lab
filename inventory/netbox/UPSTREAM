@@ -1,0 +1,8 @@
+# Cópia (vendoring) do netbox-docker. Não editar estes arquivos: a configuração local vai no docker-compose.override.yml.
+url:     https://github.com/netbox-community/netbox-docker
+tag:     5.0.2
+commit:  5adc62fe3fa65163c4ef63733bdcbd3e59b5c544
+data:    2026-10-24
+netbox:  v4.6.5 (imagem netboxcommunity/netbox:v4.6.5-5.0.2, fixada no override)
+motivo:  provider OpenTofu e-breuninger/netbox 5.8.0 suporta NetBox até 4.6.5; netbox-docker 5.1.x já traz o 4.7
+excluído: .github/ (CI do upstream), .gitignore (ignorava o docker-compose.override.yml, que versionamos), env/ (senhas-padrão; os segredos vêm do sops via compose.sh), testes do upstream (test.sh, docker-compose.test*.yml, test-configuration/: credenciais fixas de teste)

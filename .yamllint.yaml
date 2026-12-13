@@ -1,0 +1,23 @@
+extends: default
+
+ignore: |
+  inventory/netbox/
+  secrets/
+  iac/ansible/collections/
+  iac/ansible/.venv/
+
+rules:
+  line-length:
+    max: 140
+  document-start: disable          # "---" opcional (compose, workflows e configs não usam)
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false              # "on:" dos workflows do GitHub Actions
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable
+  octal-values:                    # exigido pelo ansible-lint
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  braces:
+    max-spaces-inside: 1

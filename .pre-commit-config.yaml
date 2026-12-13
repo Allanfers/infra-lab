@@ -1,0 +1,69 @@
+# Verificações antes de cada commit. Revisões fixadas por SHA: pre-commit autoupdate --freeze
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      # Não reescrever arquivos cifrados nem a cópia do netbox-docker (só o override e o UPSTREAM são nossos)
+      - id: trailing-whitespace
+        exclude: &nao-reescrever ^(secrets/|inventory/netbox/(?!docker-compose\.override\.yml$|UPSTREAM$))
+      - id: end-of-file-fixer
+        exclude: *nao-reescrever
+      - id: check-yaml
+        args: [--allow-multiple-documents, --unsafe]   # --unsafe: só sintaxe; aceita tags do compose como !reset
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: detect-private-key
+      # GitHub Free não protege branch de repo privado: aqui, commit direto na main é recusado
+      # (no notebook; no GitHub vale a disciplina do PR com CI verde, docs/manuais/git-e-commits.md)
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: tofu-fmt
+        name: tofu fmt
+        entry: mise exec -- tofu fmt -check -recursive iac/tofu
+        language: system
+        files: \.(tf|tofu|tfvars)$
+        pass_filenames: false
+      - id: tflint
+        name: tflint
+        entry: bash -c 'mise exec -- tflint --chdir iac/tofu --recursive --config "$PWD/.tflint.hcl"'
+        language: system
+        files: \.(tf|tofu)$
+        pass_filenames: false
+      - id: yamllint
+        name: yamllint
+        entry: mise exec -- uv run --frozen --project iac/ansible yamllint -c .yamllint.yaml --strict
+        language: system
+        types: [yaml]
+        exclude: ^(inventory/netbox/|secrets/)
+      - id: ansible-lint
+        name: ansible-lint
+        entry: bash -c 'cd iac/ansible && mise exec -- uv run --frozen ansible-lint'
+        language: system
+        files: ^iac/ansible/
+        pass_filenames: false
+      # Servidores MCP: lint e formatação (ruff fixado pelo uv.lock de cada app)
+      - id: ruff-mcp-servers
+        name: ruff (apps/mcp-servers)
+        entry: >-
+          bash -c 'cd apps/mcp-servers/lab-hello
+          && mise exec -- uv run --frozen ruff check .
+          && mise exec -- uv run --frozen ruff format --check .'
+        language: system
+        files: ^apps/mcp-servers/.*\.py$
+        pass_filenames: false
+      # Complementa a exceção !secrets/** do .gitignore: só entra lá o que o sops cifrou
+      - id: sops-cifrado
+        name: secrets/ cifrado com sops
+        entry: >-
+          bash -c 'r=0; for f; do grep -qE "mac.{0,4}ENC\[" "$f" || { echo "não cifrado: $f"; r=1; }; done; exit $r' --
+        language: system
+        files: ^secrets/
+        exclude: ^secrets/\.gitkeep$

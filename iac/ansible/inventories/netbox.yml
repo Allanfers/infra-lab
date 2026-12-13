@@ -1,0 +1,25 @@
+# Inventário dinâmico: as VMs que o OpenTofu registrou no NetBox (passo 2.8).
+# URL e token vêm de NETBOX_API e NETBOX_TOKEN (secrets/netbox.yaml, via iac/ansible/run.sh).
+plugin: netbox.netbox.nb_inventory
+token:
+  type: Bearer  # tokens v2 do NetBox 4.6 (nbt_...)
+  value: "{{ lookup('ansible.builtin.env', 'NETBOX_TOKEN') }}"
+validate_certs: false  # NetBox só em http://127.0.0.1:8000
+plurals: false
+interfaces: false
+config_context: false
+fetch_all: true
+
+# Só as VMs do cluster local; nenhum dispositivo físico.
+# ansible_host vem do IP primário de cada VM (o plugin preenche sozinho).
+device_query_filters:
+  - name: "__nenhum__"
+vm_query_filters:
+  - cluster: notebook
+  - status: active
+
+# Um grupo por tag de função: role-app -> grupo role_app.
+keyed_groups:
+  - key: tags | select('match', '^role-') | map('replace', '-', '_') | list
+    prefix: ""
+    separator: ""

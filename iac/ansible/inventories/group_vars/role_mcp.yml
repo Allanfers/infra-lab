@@ -1,0 +1,43 @@
+---
+# Estado desejado dos servidores MCP na mcp01 (grupo role_mcp, da tag role-mcp no NetBox).
+# A linha "imagem" é a única que muda num deploy; o workflow mcp-servers abre o PR que a troca.
+mcp_runtime_servidores:
+  - nome: lab-hello
+    imagem: ghcr.io/allanfers/mcp-lab-hello@sha256:84eaea4c247150fb0f82fa063986d79db9e7fe8908c19701fa0f68632bd53b1e
+    porta: 8100
+    token_env: MCP_LAB_TOKEN
+
+  # Servidor de terceiro (NetBox Labs): o CI não constrói esta imagem e o propor-deploy não troca
+  # este digest; versão nova é PR à mão (fase-4-netbox-mcp.md, 4.11). Changelog lido em 05/12/2026.
+  # 1.5.0 entrou com 3 dias, por exceção de segurança à espera de 7 dias (ADR 0001, item 8).
+  - nome: netbox-mcp
+    perfil: generico
+    imagem: docker.io/netboxlabs/netbox-mcp-server:1.5.0@sha256:7ac07b216ff0b5df00eb3eeb09b691ef222d7c3625edbbb113ad9e1d113ee0a0
+    porta: 8101
+    ambiente:
+      NETBOX_URL: "http://10.10.10.1:8000/"   # NetBox no notebook (virbr1)
+      TRANSPORT: http
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      VERIFY_SSL: "false"                     # HTTP sem TLS na rede do lab: não há certificado
+      LOG_LEVEL: INFO
+      FASTMCP_SHOW_SERVER_BANNER: "false"     # a imagem usa FastMCP por dentro: sem banner no log
+      FASTMCP_CHECK_FOR_UPDATES: "off"        # e sem consultar o PyPI a cada início
+    segredos:                                 # do secrets/netbox-mcp.env, pelo run-mcp.sh
+      NETBOX_TOKEN: NETBOX_MCP_API_TOKEN      # token v2 do mcp-full (escopo amplo; ADR 0001, item 5)
+      MCP_AUTH_TOKEN: NETBOX_MCP_AUTH_TOKEN   # o que o Claude Code apresenta
+
+  # Servidor customizado (fase 4b): construído pelo CI como o lab-hello; o bot troca o digest.
+  # Mesmo NetBox e mesmo token de API do oficial (o que se compara é o código); token de
+  # acesso próprio, para um vazamento não liberar o outro.
+  - nome: netbox-inventario
+    imagem: ghcr.io/allanfers/mcp-netbox-inventario@sha256:c782831fc0e518a15ab8c357ac717ccc422aa82d880dd406ca0104bcbef9cf86
+    porta: 8102
+    ambiente:
+      NETBOX_URL: "http://10.10.10.1:8000/"
+    segredos:
+      MCP_AUTH_TOKEN: NETBOX_INVENTARIO_AUTH_TOKEN
+      NETBOX_API_TOKEN: NETBOX_MCP_API_TOKEN
+
+mcp_runtime_ghcr_usuario: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_USER') }}"
+mcp_runtime_ghcr_token: "{{ lookup('ansible.builtin.env', 'GHCR_PULL_TOKEN') }}"
