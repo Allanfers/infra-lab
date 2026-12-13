@@ -1,8 +1,8 @@
 # infra-lab
 
-Laboratório de infraestrutura automatizável para estudar na prática: inventário (NetBox + MySQL), VMs com libvirt/KVM criadas pelo OpenTofu, configuração com Ansible, CI/CD e servidores MCP.
+Um laboratório para estudar os **conceitos** por trás da cultura DevOps e da engenharia de plataforma: infraestrutura como código, estado desejado, esteiras de CI/CD, GitOps, segredos e fonte de verdade. O foco não é decorar ferramentas. A infraestrutura que construímos aqui é o **meio** para exercitar esses conceitos na prática. As ferramentas mudam com o tempo; os conceitos continuam valendo.
 
-Essa infraestrutura também é a base para estudar **arquiteturas de IA**. O ponto de partida são os **servidores MCP**, que dão à IA acesso ao lab (inventário, VMs, rede). Daqui o caminho pode crescer como você quiser: peça à própria IA para ampliar o roadmap de estudo com novos tópicos, fases e planos, e acrescente o que ela propuser ao [mapa de aprendizado](docs/fundamentos_para_estudo/mapa-de-aprendizado.md).
+Com os conceitos aplicados, o resultado é uma infraestrutura **descartável e fácil de administrar**: tudo é criado, alterado e recriado a partir do código. Nesse ambiente entram os tópicos de **IA**, estudados com o mesmo olhar nos conceitos. O ponto de partida são os **servidores MCP**, que dão à IA acesso ao lab (inventário, VMs, rede), e a partir deles começa o estudo de arquiteturas de IA. Daqui o caminho pode crescer como você quiser: peça à própria IA para ampliar o roadmap de estudo e acrescente o que ela propuser ao [mapa de aprendizado](docs/fundamentos_para_estudo/mapa-de-aprendizado.md).
 
 ## Como usar este repositório
 
