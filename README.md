@@ -2,6 +2,8 @@
 
 Laboratório de infraestrutura automatizável para estudar na prática: inventário (NetBox + MySQL), VMs com libvirt/KVM criadas pelo OpenTofu, configuração com Ansible, CI/CD e servidores MCP.
 
+Essa infraestrutura também é a base para estudar **arquiteturas de IA**. O ponto de partida são os **servidores MCP**, que dão à IA acesso ao lab (inventário, VMs, rede). Daqui o caminho pode crescer como você quiser: peça à própria IA para ampliar o roadmap de estudo com novos tópicos, fases e planos, e acrescente o que ela propuser ao [mapa de aprendizado](docs/fundamentos_para_estudo/mapa-de-aprendizado.md).
+
 ## Como usar este repositório
 
 **Faça um fork.** Este repositório é um ponto de partida para cada pessoa seguir o próprio estudo. Ele não recebe contribuições: pull requests não são aceitos. Todo o trabalho acontece no seu fork, e lá você usa as branches como quiser.
