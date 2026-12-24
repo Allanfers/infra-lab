@@ -1,7 +1,9 @@
 # Próximos passos
 
-> Criado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`). Atualizado em 02/11/2026.
+> Criado em 25/10/2026, ao fim do setup inicial (fases 0 a 3 de `docs/04-plano-implantacao.md`). Atualizado em 23/12/2026.
 > Marque `[x]` ao concluir e apague o item quando ele virar um passo registrado em outro documento.
+
+**Prioridade (decidida em 23/12/2026):** fechar o MCP remoto (fase 4 §4.8 e fase 4b etapas 1 e 6) e depois estudar testes de software sobre os servidores MCP. **Banco de dados (plano 06) e OpenBao (plano 08) ficam adiados**: os itens continuam abaixo, marcados como adiados, para retomar quando quiser.
 
 ## Estudo - Conceitos
 
@@ -26,7 +28,7 @@
 - [x] **Preparar manual de acesso manual aos bancos** (26/10/2026): `docs/fundamentos_para_estudo/manual-banco-de-dados.md`.
 - [ ] **Refletir e pesquisar sobre práticas de modelagem de banco de dados para infraestrutura** (CMDB, fonte de verdade, como o NetBox modela).
 
-Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
+Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`. A modelagem fica adiada com o plano 06 (23/12/2026).
 
 ## Projeto Claude web
 
@@ -40,7 +42,7 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 
 ## Pendentes do plano de implantação
 
-- [ ] **Banco de dados: inventário próprio no MySQL**, em `docs/06-plano-implementacao-banco-de-dados.md` (antigos 1.9, modelagem do schema, e 3.4, inventário próprio). Hoje só existe a tabela de teste `schema/001_teste.sql`.
+- [ ] **(Adiado em 23/12/2026) Banco de dados: inventário próprio no MySQL**, em `docs/06-plano-implementacao-banco-de-dados.md` (antigos 1.9, modelagem do schema, e 3.4, inventário próprio). Hoje só existe a tabela de teste `schema/001_teste.sql`.
 
 - [ ] **MCP remoto** (`docs/03.5-plano-implantacao-mcp-remoto/`, tópico 12), uma fase por branch e PR:
   - [x] Fase 1: servidor `lab-hello` em container no notebook (`fase-1-servidor-local.md`), concluída em 15/11/2026 (PR #24). Registro na seção 9 do documento da fase; conceitos e achados em `docs/fundamentos_para_estudo/mcp/mcp-e-fastmcp-na-pratica.md`.
@@ -68,9 +70,9 @@ Os três alimentam a Fase 0 de `docs/06-plano-implementacao-banco-de-dados.md`.
 
 - [ ] Varredura periódica da imagem em produção (Trivy agendado no GitHub Actions sobre o digest do `role_mcp.yml`): a CVE da `libzstd1` apareceu em `14cd24df` já implantada e só foi vista no build seguinte.
 
-- [ ] **Estudar testes de software** (para depois): perguntas em aberto e plano em `docs/fundamentos_para_estudo/ci-cd/testes-de-software.md`; aplicar primeiro ao inventário próprio (`docs/06-plano-implementacao-banco-de-dados.md`).
+- [ ] **Estudar testes de software** (para depois): perguntas em aberto e plano em `docs/fundamentos_para_estudo/ci-cd/testes-de-software.md`. Aplicar primeiro aos servidores MCP, que já têm pytest e teste de contrato (`apps/mcp-servers/netbox-inventario/tests/`): cobrem as perguntas 1 a 4 do documento. O inventário próprio (`docs/06-plano-implementacao-banco-de-dados.md`) fica para quando o plano 06 voltar (decisão de 23/12/2026).
 
-- [ ] **OpenBao: cofre de segredos** (`docs/08-plano-implementacao-openbao.md`), uma fase por branch e PR. Conceitos em `docs/fundamentos_para_estudo/01-chaves-e-segredos.md` §11 e §12:
+- [ ] **(Adiado em 23/12/2026) OpenBao: cofre de segredos** (`docs/08-plano-implementacao-openbao.md`), uma fase por branch e PR. Conceitos em `docs/fundamentos_para_estudo/01-chaves-e-segredos.md` §11 e §12:
   - [ ] Fase 0: estudo, versão e decisões D1, D2 e D7.
   - [ ] Fase 1: VM `bao01`, CA do lab e TLS, role `openbao`, init e unseal.
   - [ ] Fase 2: auditoria, KV, policies, userpass, revogar o root, OpenTofu (`envs/bao`) e backup.
